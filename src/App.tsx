@@ -205,6 +205,34 @@ export default function App() {
   const ready = mode === 'terminal'
   const terminal = useTerminal(ready, stage)
   const screen = useMemo<ScreenContent>(() => ({ mode, terminal: terminal.terminal, draft: terminal.draft }), [mode, terminal.terminal, terminal.draft])
+  const soundClick = useRef(terminal.soundClick)
+  soundClick.current = terminal.soundClick
+
+  useEffect(() => {
+    if (reduced) return
+    const typing = (target: EventTarget | null) =>
+      target instanceof HTMLElement && target !== terminal.input.current &&
+      (target.matches('input, textarea, select, [role="textbox"]') || target.isContentEditable)
+    const down = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || !event.code) return
+      if (typing(event.target)) return
+      stage.current?.setKey(event.code, true)
+      soundClick.current()
+    }
+    const up = (event: KeyboardEvent) => {
+      if (!typing(event.target)) stage.current?.setKey(event.code, false)
+    }
+    const blur = () => stage.current?.releaseAll()
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
+      stage.current?.releaseAll()
+    }
+  }, [reduced, terminal.input])
 
   useGSAP(() => {
     const media = gsap.matchMedia()
@@ -231,7 +259,7 @@ export default function App() {
       const arrival = { value: 0 }
       stage.current?.settle(0)
       const startIntro = () => {
-        intro = gsap.timeline({ onComplete: () => setIntroDone(true) })
+        intro = gsap.timeline({ onComplete: () => { setIntroDone(true); stage.current?.wave() } })
         intro
           .fromTo(gridLines,
             { strokeDasharray: 1, strokeDashoffset: 1 },
@@ -314,6 +342,43 @@ export default function App() {
         scrollTrigger: { trigger: '#manifesto-title', start: 'top 86%', once: true },
       })
 
+      const words = gsap.utils.toArray<HTMLElement>('[data-manifesto-word]', scope.current)
+      gsap.fromTo(words, { opacity: .32 }, {
+        opacity: 1, stagger: .05, ease: 'none',
+        scrollTrigger: { trigger: '#manifesto-title', start: 'top 85%', end: 'bottom 35%', scrub: true },
+      })
+
+      const specRules = gsap.utils.toArray<HTMLElement>('[data-spec-rule]', scope.current)
+      const specRows = gsap.utils.toArray<HTMLElement>('[data-spec-row]', scope.current)
+      gsap.set(specRules, { scaleX: 0 })
+      gsap.set(specRows, { opacity: 0, y: 10 })
+      gsap.timeline({ scrollTrigger: { trigger: '#specifications', start: 'top 72%', once: true } })
+        .to(specRules, { scaleX: 1, duration: .38, stagger: .05, ease: 'power2.out' })
+        .to(specRows, { opacity: 1, y: 0, duration: .28, stagger: .06, ease: 'power2.out' }, '-=0.05')
+
+      gsap.from('[data-footer-wordmark]', {
+        yPercent: 105, duration: .7, ease: 'power3.out',
+        scrollTrigger: { trigger: '#waitlist', start: 'top 78%', once: true },
+      })
+
+      const progressNums = gsap.utils.toArray<HTMLElement>('[data-progress-num]', scope.current)
+      const sectionIds = ['poster', 'manifesto', 'specifications', 'waitlist']
+      gsap.to('[data-scroll-progress]', {
+        scaleX: 1, ease: 'none',
+        scrollTrigger: {
+          trigger: scope.current, start: 'top top', end: 'bottom bottom', scrub: true,
+          onUpdate() {
+            const y = window.scrollY + window.innerHeight * .5
+            let active = 0
+            sectionIds.forEach((id, index) => {
+              const el = document.getElementById(id)
+              if (el && el.offsetTop <= y) active = index
+            })
+            progressNums.forEach((el, index) => { el.style.opacity = index === active ? '1' : '.4' })
+          },
+        },
+      })
+
       return () => {
         window.removeEventListener('wheel', onEarly)
         window.removeEventListener('touchstart', onEarly)
@@ -342,6 +407,15 @@ export default function App() {
 
   return (
     <main ref={scope} data-intro={introDone ? 'done' : 'pending'} className="isolate">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50">
+        <div className="h-px w-full bg-ink/15" />
+        <div data-scroll-progress className="-mt-px h-px w-full origin-left bg-ink" style={{ transform: 'scaleX(0)' }} />
+        <div className="flex justify-between px-[7%] pt-1 font-mono text-[10px] uppercase tracking-[.08em] text-muted md:px-[5.1%]">
+          {['01', '02', '03', '04'].map((num, index) => (
+            <span key={num} data-progress-num={index} className="opacity-40">{num}</span>
+          ))}
+        </div>
+      </div>
       <section id="poster" ref={hero} aria-labelledby="poster-title" className={`relative isolate flex min-h-svh flex-col justify-between px-[7%] py-7 md:px-[5.1%] md:py-[5.5svh] ${reduced || tuning ? 'gap-4' : ''}`}>
       <PosterGrid ready={ready} />
       <header className="relative flex min-h-12 items-center justify-between gap-3 border-y border-ink font-mono text-sm uppercase tracking-[.07em]">

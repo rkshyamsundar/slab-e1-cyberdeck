@@ -9,10 +9,11 @@ import { posterPose, type Pose } from './pose'
 import { finishes } from './finishes'
 import type { ScreenContent } from '../terminal'
 
-function steppedMaterial([dark, middle, light]: [number, number, number]) {
+function steppedMaterial([dark, middle, light]: [number, number, number], tint?: ReturnType<typeof uniform<number>>) {
   const material = new MeshBasicNodeMaterial()
   const facing = normalLocal.dot(vec3(-.3, .42, .855).normalize())
-  material.colorNode = mix(mix(color(dark), color(middle), step(.22, facing)), color(light), step(.73, facing))
+  const base = mix(mix(color(dark), color(middle), step(.22, facing)), color(light), step(.73, facing))
+  material.colorNode = tint ? mix(base, color(0x3d3b36), tint) : base
   return material
 }
 
@@ -137,6 +138,7 @@ export async function createDeviceScene(
     }
 
     const keys = new Map<string, Mesh>()
+    const tints = new Map<string, ReturnType<typeof uniform<number>>>()
     const display = createScreen()
     resources.add(display.map)
     resources.add(display.material)
@@ -159,13 +161,17 @@ export async function createDeviceScene(
           keyGroup.scale.copy(mesh.scale)
           mesh.parent!.add(keyGroup)
           for (const part of splitKeyboard(mesh.geometry)) {
-            const key = new Mesh(part.geometry, material)
+            const tint = uniform(0)
+            const keyMaterial = steppedMaterial(finishes[mesh.name] ?? finishes.ChassisBody, tint)
+            resources.add(keyMaterial)
+            const key = new Mesh(part.geometry, keyMaterial)
             key.name = part.code
             key.position.copy(part.center)
             resources.add(part.geometry)
             outline(key, 36)
             keyGroup.add(key)
             keys.set(part.code, key)
+            tints.set(part.code, tint)
           }
           mesh.removeFromParent()
         } else {
@@ -207,7 +213,11 @@ export async function createDeviceScene(
     }
     setPose(pose)
     const rest = new Map(Array.from(keys, ([code, mesh]) => [code, mesh.position.z]))
-    const presses = new Map<string, number>()
+    const keyState = new Map(Array.from(keys.keys(), code => [code, { held: false, pulseUntil: 0, z: rest.get(code)!, velocity: 0, tint: 0 }]))
+    const waveOrder = Array.from(keys, ([code, mesh]) => ({ code, order: mesh.position.x - mesh.position.y * .6 }))
+      .sort((a, b) => a.order - b.order)
+      .map(item => item.code)
+    let lastRender = performance.now()
     const backend = 'isWebGPUBackend' in renderer.backend ? 'WebGPU' : 'WebGL 2'
     return {
       backend,
@@ -232,8 +242,27 @@ export async function createDeviceScene(
         shadowMaterial.opacity = (.3 - .2 * progress) * (1 - settle)
       },
       screen: display.write,
+      setKey(code: string, down: boolean) {
+        const state = keyState.get(code)
+        if (!state) return
+        state.held = down
+        if (down) state.velocity = -.0005
+      },
       pulse(code: string, at: number) {
-        if (keys.has(code)) presses.set(code, at)
+        const state = keyState.get(code)
+        if (state) state.pulseUntil = Math.max(state.pulseUntil, at + 110)
+      },
+      wave(at: number) {
+        waveOrder.forEach((code, index) => {
+          const state = keyState.get(code)
+          if (state) state.pulseUntil = Math.max(state.pulseUntil, at + index * 14 + 100)
+        })
+      },
+      releaseAll() {
+        for (const state of keyState.values()) {
+          state.held = false
+          state.pulseUntil = 0
+        }
       },
       resize(width: number, height: number) {
         const span = .228
@@ -248,15 +277,29 @@ export async function createDeviceScene(
         renderer.setSize(width, height, false)
       },
       render(at: number) {
-        for (const [code, start] of presses) {
-          const key = keys.get(code)!
-          const elapsed = at - start
-          const t = Math.max(0, (elapsed - 36) / 36)
-          key.position.z = rest.get(code)! - (t > 5 ? 0 : .0015 * Math.exp(-t) * Math.cos(t * 2))
-          if (t > 5) presses.delete(code)
+        const dt = MathUtils.clamp((at - lastRender) / 16.67, .5, 2)
+        lastRender = at
+        let active = false
+        for (const [code, state] of keyState) {
+          const down = state.held || at < state.pulseUntil
+          const target = down ? rest.get(code)! - .0022 : rest.get(code)!
+          const force = (target - state.z) * (down ? .42 : .3)
+          state.velocity = (state.velocity + force * dt) * (down ? .58 : .66)
+          state.z += state.velocity * dt
+          const tintTarget = down ? .42 : 0
+          state.tint += (tintTarget - state.tint) * (down ? .45 : .16) * dt
+          keys.get(code)!.position.z = state.z
+          tints.get(code)!.value = state.tint
+          if (down || Math.abs(state.z - target) > 1e-6 || Math.abs(state.velocity) > 1e-6 || Math.abs(state.tint - tintTarget) > .004) {
+            active = true
+          } else {
+            state.z = target
+            state.velocity = 0
+            state.tint = tintTarget
+          }
         }
         renderer.render(scene, camera)
-        return presses.size > 0
+        return active
       },
       info() {
         return { draws: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }

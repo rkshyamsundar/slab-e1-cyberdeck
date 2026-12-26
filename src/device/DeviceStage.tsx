@@ -8,7 +8,14 @@ const controls = [
   { name: 'zoom', min: .75, max: 1.12, step: .01 },
 ] as const
 
-export type StageControls = { lift: (progress: number) => void; pulse: (code: string) => void; settle: (progress: number) => void }
+export type StageControls = {
+  lift: (progress: number) => void
+  pulse: (code: string) => void
+  settle: (progress: number) => void
+  setKey: (code: string, down: boolean) => void
+  releaseAll: () => void
+  wave: () => void
+}
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
 
 export default function DeviceStage({ illustration, screen, ready, focusTerminal, api, reduced, onLive }: {
@@ -59,6 +66,18 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
       },
       settle(next) {
         entry.current = next
+        invalidateRef.current()
+      },
+      setKey(code, down) {
+        viewRef.current?.setKey(code, down)
+        invalidateRef.current()
+      },
+      releaseAll() {
+        viewRef.current?.releaseAll()
+        invalidateRef.current()
+      },
+      wave() {
+        viewRef.current?.wave(performance.now())
         invalidateRef.current()
       },
     }

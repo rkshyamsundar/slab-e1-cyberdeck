@@ -27,8 +27,7 @@ export function useTerminal(ready: boolean, api: RefObject<StageControls | null>
     } catch { return null }
   }
 
-  function press(code: string | undefined) {
-    if (code) api.current?.pulse(code)
+  function soundClick() {
     if (!terminal.sound) return
     const context = audioContext()
     if (!context || context.state !== 'running') return
@@ -45,21 +44,20 @@ export function useTerminal(ready: boolean, api: RefObject<StageControls | null>
     wave.stop(time + .05)
   }
 
+  function press(code: string | undefined) {
+    if (code) api.current?.pulse(code)
+    soundClick()
+  }
+
   useEffect(() => {
     if (!ready) return
     const keydown = (event: globalThis.KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.code === 'Unidentified') return
-      const target = event.target
-      if (target instanceof HTMLElement && target !== input.current &&
-          (target.matches('input, textarea, select, button, [role="textbox"]') || target.isContentEditable)) return
-      if (event.key.length > 1 && !['Backspace', 'Enter', 'Tab', 'Shift', 'Escape', 'CapsLock', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
-      if (!event.code) return
       physicalKey.current = performance.now()
-      if (event.code !== 'KeyD' || target === input.current) press(event.code)
     }
     window.addEventListener('keydown', keydown, true)
     return () => window.removeEventListener('keydown', keydown, true)
-  }, [ready, terminal.sound])
+  }, [ready])
 
   useEffect(() => () => {
     if (audio.current) void audio.current.close().catch(() => {})
@@ -109,7 +107,7 @@ export function useTerminal(ready: boolean, api: RefObject<StageControls | null>
   }
 
   return {
-    terminal, draft, input, announcement, focus, execute, key,
+    terminal, draft, input, announcement, focus, execute, key, soundClick,
     change(value: string, event: Event) {
       const native = event as InputEvent
       if (performance.now() - physicalKey.current > 90 && !native.isComposing) {

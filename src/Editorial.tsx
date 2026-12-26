@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent } from 'react'
 import { specs } from './terminal'
 
 const statement = ['No notifications.', 'No feeds.', 'A cursor.']
@@ -22,7 +22,13 @@ export default function Editorial() {
         <div className={rail}><p>02 / Manifesto</p><p>SLAB / E1</p></div>
         <div className="grid items-end gap-10 py-16 md:grid-cols-[1fr_minmax(14rem,24%)] md:py-24">
           <h2 id="manifesto-title" className={`${title} text-[clamp(2.35rem,7.75vw,8.5rem)]`}>
-            {statement.map(line => <span key={line} className="block overflow-hidden pb-[.09em]"><span data-manifesto-line className="block">{line}{' '}</span></span>)}
+            {statement.map(line => (
+              <span key={line} className="block overflow-hidden pb-[.09em]">
+                <span data-manifesto-line className="block">
+                  {line.split(' ').map((word, index, words) => <Fragment key={word}><span data-manifesto-word className="inline-block">{word}</span>{index < words.length - 1 ? ' ' : ''}</Fragment>)}
+                </span>
+              </span>
+            ))}
           </h2>
           <p className="max-w-[25ch] border-t border-paper pt-4 text-lg leading-snug md:mb-2 md:text-xl">A pocket computer for the things you sit down to do on purpose.</p>
         </div>
@@ -32,17 +38,25 @@ export default function Editorial() {
         <div className={rail}><p>03 / Hardware</p><p>Concept</p></div>
         <div className="grid gap-10 py-14 md:grid-cols-[minmax(0,.9fr)_minmax(0,1fr)] md:py-20">
           <h2 id="specs-title" className="font-display text-[clamp(2.45rem,5.4vw,6rem)] leading-[1.02] tracking-[-.02em] uppercase">Concept<br />specifications</h2>
-          <table className="w-full table-fixed border-t border-ink text-left">
-            <caption className="sr-only">SLAB E1 concept specifications</caption>
-            <tbody>
-              {specs.map(([label, value]) => (
-                <tr key={label} className="border-b border-ink/35">
-                  <th scope="row" className="w-[41%] py-4 pr-2 font-mono text-sm font-normal uppercase text-muted">{label}</th>
-                  <td className="py-4 text-base font-medium md:text-lg">{value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div>
+            <div data-spec-rule className="h-px origin-left bg-ink" />
+            <table className="w-full table-fixed text-left">
+              <caption className="sr-only">SLAB E1 concept specifications</caption>
+              <tbody>
+                {specs.map(([label, value]) => (
+                  <Fragment key={label}>
+                    <tr data-spec-row>
+                      <th scope="row" className="w-[41%] py-4 pr-2 font-mono text-sm font-normal uppercase text-muted">{label}</th>
+                      <td className="py-4 text-base font-medium md:text-lg">{value}</td>
+                    </tr>
+                    <tr aria-hidden="true" className="h-px">
+                      <td colSpan={2} className="p-0"><div data-spec-rule className="h-px origin-left bg-ink/35" /></td>
+                    </tr>
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -60,7 +74,9 @@ export default function Editorial() {
             <p role="status" className="mt-2 min-h-6 text-sm font-medium">{submitted ? 'Demo complete. Nothing was sent or saved.' : ''}</p>
           </form>
         </div>
-        <p aria-label="SLAB E1" className="whitespace-nowrap border-t border-ink pt-5 font-display text-[clamp(3rem,19.7vw,23rem)] leading-[.94] tracking-[-.034em]">SLAB // E1</p>
+        <p aria-label="SLAB E1" className="overflow-hidden whitespace-nowrap border-t border-ink pt-5 font-display text-[clamp(3rem,19.7vw,23rem)] leading-[.94] tracking-[-.034em]">
+          <span data-footer-wordmark className="block pb-[.06em]">SLAB // E1</span>
+        </p>
       </footer>
     </>
   )
