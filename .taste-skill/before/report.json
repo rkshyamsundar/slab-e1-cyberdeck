@@ -1,0 +1,1806 @@
+{
+ "url": "http://localhost:8443",
+ "at": "2026-12-26T19:50:22.846Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 6,
+   "filled": [
+    0.36,
+    0.34,
+    0.14,
+    0.88,
+    0.13,
+    0.39
+   ],
+   "motion": {
+    "elements": 6,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 6,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 5059,
+     "screens": 5.6,
+     "words": 122,
+     "img": 0,
+     "video": 0,
+     "canvas": 1,
+     "svg": 3,
+     "sections": 3,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "SLAB // E1",
+     "words": 3,
+     "chars": 10,
+     "lines": 1,
+     "size": 119.5,
+     "vw": 8.3,
+     "font": "Anton",
+     "weight": 400,
+     "tracking": -0.034,
+     "leading": 0.96,
+     "upper": true,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.44,
+     "top": 388,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "SLAB // E1",
+     "words": 3,
+     "lines": 1,
+     "size": 119.5,
+     "font": "Anton"
+    },
+    "headings": [
+     {
+      "text": "SLAB // E1",
+      "words": 3,
+      "chars": 10,
+      "lines": 1,
+      "size": 119.5,
+      "vw": 8.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.034,
+      "leading": 0.96,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.44,
+      "top": 388,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "NO NOTIFICATIONS. NO FEEDS. A CURSOR.",
+      "words": 6,
+      "chars": 37,
+      "lines": 3,
+      "size": 129.6,
+      "vw": 9,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.025,
+      "leading": 0.98,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.65,
+      "top": 2906,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CONCEPT SPECIFICATIONS",
+      "words": 2,
+      "chars": 22,
+      "lines": 2,
+      "size": 77.8,
+      "vw": 5.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.02,
+      "leading": 1.02,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.41,
+      "top": 3672,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "TRY THE WAITLIST",
+      "words": 3,
+      "chars": 16,
+      "lines": 1,
+      "size": 63.4,
+      "vw": 4.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.44,
+      "top": 4488,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "SLAB // E1",
+      "words": 3,
+      "chars": 10,
+      "lines": 1,
+      "size": 283.7,
+      "vw": 19.7,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.034,
+      "leading": 0.94,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.9,
+      "top": 4692,
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 5,
+     "maxLines": 3,
+     "over2Lines": 1,
+     "statements": 1,
+     "centered": 0,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Space Grotesk",
+       "share": 0.43,
+       "mono": false
+      },
+      {
+       "family": "JetBrains Mono",
+       "share": 0.42,
+       "mono": true
+      },
+      {
+       "family": "Anton",
+       "share": 0.15,
+       "mono": false
+      }
+     ],
+     "familyCount": 3,
+     "sizes": [
+      14,
+      18,
+      20,
+      23,
+      63,
+      78,
+      120,
+      130,
+      284
+     ],
+     "sizeCount": 9,
+     "notLoaded": [],
+     "body": {
+      "font": "Space Grotesk",
+      "size": 20,
+      "leading": 1.38,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 15.8
+     },
+     "measureChars": 31,
+     "max": {
+      "size": 283.7,
+      "vw": 19.7,
+      "font": "Anton",
+      "text": "SLAB // E1"
+     },
+     "monoShare": 0.42,
+     "monoProseShare": 0.42,
+     "monoFamilies": [
+      "JetBrains Mono"
+     ],
+     "monoSamples": [
+      "SLAB / E1",
+      "Concept hardware",
+      "Pocket e-ink computer",
+      "Fig. 01 / Device study",
+      "01 / Poster",
+      "Scroll to boot ↓"
+     ],
+     "microLabels": 8,
+     "microLabelShare": 0.177,
+     "microSamples": [
+      "SLAB / E1",
+      "Concept hardware",
+      "Pocket e-ink computer",
+      "02 / Manifesto",
+      "SLAB / E1",
+      "03 / Hardware"
+     ],
+     "upperShare": 0.62,
+     "centerShare": 0.02,
+     "smallText": 0
+    },
+    "eyebrows": [
+     {
+      "text": "02 / Manifesto",
+      "above": "NO NOTIFICATIONS. NO FEEDS. A CURSOR.",
+      "upper": true,
+      "tracked": true,
+      "mono": true,
+      "pill": false,
+      "size": 14,
+      "top": 2777
+     }
+    ],
+    "numbered": [
+     {
+      "text": "Fig. 01 / Device study",
+      "size": 14,
+      "top": 719
+     },
+     {
+      "text": "01 / Poster",
+      "size": 14,
+      "top": 817
+     },
+     {
+      "text": "02 / Manifesto",
+      "size": 14,
+      "top": 2777
+     },
+     {
+      "text": "03 / Hardware",
+      "size": 14,
+      "top": 3559
+     },
+     {
+      "text": "04 / Waitlist demo",
+      "size": 14,
+      "top": 4379
+     }
+    ],
+    "color": {
+     "bodyBg": "#edebe4",
+     "bodyBgHsl": {
+      "h": 47,
+      "s": 0.2,
+      "l": 0.91
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#111111",
+       "top": 2700,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0.07
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#111111",
+       "share": 0.58
+      },
+      {
+       "color": "#edebe4",
+       "share": 0.22
+      },
+      {
+       "color": "#5c5a55",
+       "share": 0.21
+      }
+     ],
+     "button": {
+      "bg": "#edebe4",
+      "hsl": {
+       "h": 47,
+       "s": 0.2,
+       "l": 0.91
+      },
+      "fg": "#111111"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 2,
+     "inHero": 1,
+     "radius": 0,
+     "height": 44,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 2,
+     "upper": 2,
+     "heroLabels": [
+      "SCROLL TO BOOT ↓"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 8,
+     "hairlineSamples": [
+      "header.relative.flex 1293px",
+      "div.relative.flex 1293px",
+      "div.flex.items-center 1293px",
+      "p.max-w-[25ch].border-t 310px",
+      "div.flex.items-center 1293px"
+     ],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 1,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "svg",
+      "ratio": 1
+     },
+     {
+      "type": "canvas",
+      "ratio": 0.32
+     }
+    ],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 900,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "anton",
+     "jetbrains mono",
+     "space grotesk"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 5059,
+    "margins": {
+     "left": 73,
+     "right": 73
+    },
+    "sections": [
+     {
+      "sel": "div.pin-spacer",
+      "tag": "div",
+      "top": 0,
+      "height": 2700,
+      "words": 26,
+      "media": 2,
+      "middle": 135,
+      "heading": null,
+      "left": 73,
+      "right": 73,
+      "textLeft": 73,
+      "textRight": 73,
+      "fullBleed": true,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#manifesto.bg-ink.px-[7%]",
+      "tag": "section",
+      "top": 2700,
+      "height": 782,
+      "words": 25,
+      "media": 0,
+      "middle": 170,
+      "heading": {
+       "text": "No notifications.",
+       "size": 130,
+       "tag": "h2"
+      },
+      "left": 73,
+      "right": 73,
+      "textLeft": 73,
+      "textRight": 73,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#specifications.px-[7%].py-11",
+      "tag": "section",
+      "top": 3482,
+      "height": 823,
+      "words": 34,
+      "media": 0,
+      "middle": 229,
+      "heading": {
+       "text": "Concept",
+       "size": 78,
+       "tag": "h2"
+      },
+      "left": 73,
+      "right": 73,
+      "textLeft": 73,
+      "textRight": 73,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer#waitlist.border-t.border-ink",
+      "tag": "footer",
+      "top": 4305,
+      "height": 699,
+      "words": 25,
+      "media": 0,
+      "middle": 254,
+      "heading": {
+       "text": "Try the waitlist",
+       "size": 63,
+       "tag": "h2"
+      },
+      "left": 73,
+      "right": 73,
+      "textLeft": 73,
+      "textRight": 73,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 73,
+      "n": 5
+     },
+     {
+      "x": 1056,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 6,
+    "bodySize": 20,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.13,
+    "voidBox": {
+     "x": 0,
+     "y": 120,
+     "w": 1440,
+     "h": 120
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 6,
+   "filled": [
+    0.19,
+    0.19,
+    0.05,
+    0.75,
+    0.18,
+    0.3
+   ],
+   "motion": {
+    "elements": 6,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 6,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 5172,
+     "screens": 5.1,
+     "words": 122,
+     "img": 0,
+     "video": 0,
+     "canvas": 1,
+     "svg": 3,
+     "sections": 3,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "SLAB // E1",
+     "words": 3,
+     "chars": 10,
+     "lines": 1,
+     "size": 63.7,
+     "vw": 8.3,
+     "font": "Anton",
+     "weight": 400,
+     "tracking": -0.034,
+     "leading": 0.96,
+     "upper": true,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.38,
+     "top": 471,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "SLAB // E1",
+     "words": 3,
+     "lines": 1,
+     "size": 63.7,
+     "font": "Anton"
+    },
+    "headings": [
+     {
+      "text": "SLAB // E1",
+      "words": 3,
+      "chars": 10,
+      "lines": 1,
+      "size": 63.7,
+      "vw": 8.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.034,
+      "leading": 0.96,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.38,
+      "top": 471,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "NO NOTIFICATIONS. NO FEEDS. A CURSOR.",
+      "words": 6,
+      "chars": 37,
+      "lines": 4,
+      "size": 69.1,
+      "vw": 9,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.025,
+      "leading": 0.98,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.55,
+      "top": 3278,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CONCEPT SPECIFICATIONS",
+      "words": 2,
+      "chars": 22,
+      "lines": 2,
+      "size": 41.5,
+      "vw": 5.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.02,
+      "leading": 1.02,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.4,
+      "top": 3918,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "TRY THE WAITLIST",
+      "words": 3,
+      "chars": 16,
+      "lines": 1,
+      "size": 36.8,
+      "vw": 4.8,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.43,
+      "top": 4762,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "SLAB // E1",
+      "words": 3,
+      "chars": 10,
+      "lines": 1,
+      "size": 151.3,
+      "vw": 19.7,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.034,
+      "leading": 0.94,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.9,
+      "top": 4966,
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 5,
+     "maxLines": 4,
+     "over2Lines": 1,
+     "statements": 1,
+     "centered": 0,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Space Grotesk",
+       "share": 0.43,
+       "mono": false
+      },
+      {
+       "family": "JetBrains Mono",
+       "share": 0.42,
+       "mono": true
+      },
+      {
+       "family": "Anton",
+       "share": 0.15,
+       "mono": false
+      }
+     ],
+     "familyCount": 3,
+     "sizes": [
+      14,
+      16,
+      18,
+      20,
+      37,
+      42,
+      64,
+      69,
+      151
+     ],
+     "sizeCount": 9,
+     "notLoaded": [],
+     "body": {
+      "font": "Space Grotesk",
+      "size": 20,
+      "leading": 1.38,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 15.8
+     },
+     "measureChars": 22,
+     "max": {
+      "size": 151.3,
+      "vw": 19.7,
+      "font": "Anton",
+      "text": "SLAB // E1"
+     },
+     "monoShare": 0.42,
+     "monoProseShare": 0.42,
+     "monoFamilies": [
+      "JetBrains Mono"
+     ],
+     "monoSamples": [
+      "SLAB / E1",
+      "Concept hardware",
+      "Pocket e-ink computer",
+      "Fig. 01 / Device study",
+      "01 / Poster",
+      "Scroll to boot ↓"
+     ],
+     "microLabels": 8,
+     "microLabelShare": 0.177,
+     "microSamples": [
+      "SLAB / E1",
+      "Concept hardware",
+      "Pocket e-ink computer",
+      "02 / Manifesto",
+      "SLAB / E1",
+      "03 / Hardware"
+     ],
+     "upperShare": 0.62,
+     "centerShare": 0.02,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [
+     {
+      "text": "Fig. 01 / Device study",
+      "size": 14,
+      "top": 652
+     },
+     {
+      "text": "01 / Poster",
+      "size": 14,
+      "top": 934
+     },
+     {
+      "text": "02 / Manifesto",
+      "size": 14,
+      "top": 3149
+     },
+     {
+      "text": "03 / Hardware",
+      "size": 14,
+      "top": 3805
+     },
+     {
+      "text": "04 / Waitlist demo",
+      "size": 14,
+      "top": 4653
+     }
+    ],
+    "color": {
+     "bodyBg": "#edebe4",
+     "bodyBgHsl": {
+      "h": 47,
+      "s": 0.2,
+      "l": 0.91
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#111111",
+       "top": 3072,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0.07
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#111111",
+       "share": 0.58
+      },
+      {
+       "color": "#edebe4",
+       "share": 0.22
+      },
+      {
+       "color": "#5c5a55",
+       "share": 0.21
+      }
+     ],
+     "button": {
+      "bg": "#edebe4",
+      "hsl": {
+       "h": 47,
+       "s": 0.2,
+       "l": 0.91
+      },
+      "fg": "#111111"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 2,
+     "inHero": 1,
+     "radius": 0,
+     "height": 44,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 2,
+     "upper": 2,
+     "heroLabels": [
+      "SCROLL TO BOOT ↓"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 7,
+     "hairlineSamples": [
+      "header.relative.flex 690px",
+      "div.relative.flex 690px",
+      "div.flex.items-center 690px",
+      "div.flex.items-center 690px",
+      "footer#waitlist.border-t.border-ink 768px"
+     ],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 1,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "svg",
+      "ratio": 1
+     },
+     {
+      "type": "canvas",
+      "ratio": 0.15
+     }
+    ],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 1024,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "anton",
+     "jetbrains mono",
+     "space grotesk"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 5172,
+    "margins": {
+     "left": 39,
+     "right": 39
+    },
+    "sections": [
+     {
+      "sel": "div.pin-spacer",
+      "tag": "div",
+      "top": 0,
+      "height": 3072,
+      "words": 0,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": null,
+      "right": null,
+      "textLeft": null,
+      "textRight": null,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#manifesto.bg-ink.px-[7%]",
+      "tag": "section",
+      "top": 3072,
+      "height": 656,
+      "words": 25,
+      "media": 0,
+      "middle": 111,
+      "heading": {
+       "text": "No notifications.",
+       "size": 69,
+       "tag": "h2"
+      },
+      "left": 39,
+      "right": 39,
+      "textLeft": 39,
+      "textRight": 39,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#specifications.px-[7%].py-11",
+      "tag": "section",
+      "top": 3728,
+      "height": 851,
+      "words": 34,
+      "media": 0,
+      "middle": 124,
+      "heading": {
+       "text": "Concept",
+       "size": 41,
+       "tag": "h2"
+      },
+      "left": 39,
+      "right": 39,
+      "textLeft": 39,
+      "textRight": 39,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer#waitlist.border-t.border-ink",
+      "tag": "footer",
+      "top": 4579,
+      "height": 574,
+      "words": 25,
+      "media": 0,
+      "middle": 122,
+      "heading": {
+       "text": "Try the waitlist",
+       "size": 37,
+       "tag": "h2"
+      },
+      "left": 39,
+      "right": 39,
+      "textLeft": 39,
+      "textRight": 39,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "SLAB // E1",
+      "size": 64,
+      "top": 471,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 39,
+      "n": 5
+     },
+     {
+      "x": 505,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 6,
+    "bodySize": 20,
+    "stage": true,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 6,
+   "filled": [
+    0.38,
+    0.4,
+    0.07,
+    0.77,
+    0.07,
+    0.23
+   ],
+   "motion": {
+    "elements": 6,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 6,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 4447,
+     "screens": 5.3,
+     "words": 122,
+     "img": 0,
+     "video": 0,
+     "canvas": 1,
+     "svg": 3,
+     "sections": 3,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "SLAB // E1",
+     "words": 3,
+     "chars": 10,
+     "lines": 1,
+     "size": 67.1,
+     "vw": 17.2,
+     "font": "Anton",
+     "weight": 400,
+     "tracking": -0.034,
+     "leading": 0.96,
+     "upper": true,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "center",
+     "widthRatio": 0.77,
+     "top": 236,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "SLAB // E1",
+     "words": 3,
+     "lines": 1,
+     "size": 67.1,
+     "font": "Anton"
+    },
+    "headings": [
+     {
+      "text": "SLAB // E1",
+      "words": 3,
+      "chars": 10,
+      "lines": 1,
+      "size": 67.1,
+      "vw": 17.2,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.034,
+      "leading": 0.96,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.77,
+      "top": 236,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "NO NOTIFICATIONS. NO FEEDS. A CURSOR.",
+      "words": 6,
+      "chars": 37,
+      "lines": 3,
+      "size": 48,
+      "vw": 12.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.025,
+      "leading": 0.98,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.86,
+      "top": 2686,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CONCEPT SPECIFICATIONS",
+      "words": 2,
+      "chars": 22,
+      "lines": 2,
+      "size": 39.2,
+      "vw": 10.1,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.02,
+      "leading": 1.02,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.86,
+      "top": 3225,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "TRY THE WAITLIST",
+      "words": 3,
+      "chars": 16,
+      "lines": 1,
+      "size": 36.8,
+      "vw": 9.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.86,
+      "top": 4081,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "SLAB // E1",
+      "words": 3,
+      "chars": 10,
+      "lines": 1,
+      "size": 76.8,
+      "vw": 19.7,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": -0.034,
+      "leading": 0.94,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.86,
+      "top": 4330,
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 5,
+     "maxLines": 3,
+     "over2Lines": 1,
+     "statements": 1,
+     "centered": 0,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Space Grotesk",
+       "share": 0.43,
+       "mono": false
+      },
+      {
+       "family": "JetBrains Mono",
+       "share": 0.42,
+       "mono": true
+      },
+      {
+       "family": "Anton",
+       "share": 0.15,
+       "mono": false
+      }
+     ],
+     "familyCount": 3,
+     "sizes": [
+      14,
+      16,
+      18,
+      37,
+      39,
+      48,
+      67,
+      77
+     ],
+     "sizeCount": 8,
+     "notLoaded": [],
+     "body": {
+      "font": "Space Grotesk",
+      "size": 18,
+      "leading": 1.38,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 15.8
+     },
+     "measureChars": 32,
+     "max": {
+      "size": 76.8,
+      "vw": 19.7,
+      "font": "Anton",
+      "text": "SLAB // E1"
+     },
+     "monoShare": 0.42,
+     "monoProseShare": 0.42,
+     "monoFamilies": [
+      "JetBrains Mono"
+     ],
+     "monoSamples": [
+      "SLAB / E1",
+      "Concept hardware",
+      "Pocket e-ink computer",
+      "Fig. 01 / Device study",
+      "01 / Poster",
+      "Scroll to boot ↓"
+     ],
+     "microLabels": 8,
+     "microLabelShare": 0.177,
+     "microSamples": [
+      "SLAB / E1",
+      "Concept hardware",
+      "Pocket e-ink computer",
+      "02 / Manifesto",
+      "SLAB / E1",
+      "03 / Hardware"
+     ],
+     "upperShare": 0.62,
+     "centerShare": 0.02,
+     "smallText": 0
+    },
+    "eyebrows": [
+     {
+      "text": "03 / Hardware",
+      "above": "CONCEPT SPECIFICATIONS",
+      "upper": true,
+      "tracked": true,
+      "mono": true,
+      "pill": false,
+      "size": 14,
+      "top": 3136
+     }
+    ],
+    "numbered": [
+     {
+      "text": "Fig. 01 / Device study",
+      "size": 14,
+      "top": 647
+     },
+     {
+      "text": "01 / Poster",
+      "size": 14,
+      "top": 782
+     },
+     {
+      "text": "02 / Manifesto",
+      "size": 14,
+      "top": 2589
+     },
+     {
+      "text": "03 / Hardware",
+      "size": 14,
+      "top": 3136
+     },
+     {
+      "text": "04 / Waitlist demo",
+      "size": 14,
+      "top": 3988
+     }
+    ],
+    "color": {
+     "bodyBg": "#edebe4",
+     "bodyBgHsl": {
+      "h": 47,
+      "s": 0.2,
+      "l": 0.91
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#111111",
+       "top": 2532,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0.07
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#111111",
+       "share": 0.58
+      },
+      {
+       "color": "#edebe4",
+       "share": 0.22
+      },
+      {
+       "color": "#5c5a55",
+       "share": 0.21
+      }
+     ],
+     "button": {
+      "bg": "#edebe4",
+      "hsl": {
+       "h": 47,
+       "s": 0.2,
+       "l": 0.91
+      },
+      "fg": "#111111"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 2,
+     "inHero": 1,
+     "radius": 0,
+     "height": 44,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 2,
+     "upper": 2,
+     "heroLabels": [
+      "SCROLL TO BOOT ↓"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 8,
+     "hairlineSamples": [
+      "header.relative.flex 335px",
+      "div.relative.flex 335px",
+      "div.flex.items-center 335px",
+      "p.max-w-[25ch].border-t 288px",
+      "div.flex.items-center 335px"
+     ],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 1,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "svg",
+      "ratio": 1
+     },
+     {
+      "type": "canvas",
+      "ratio": 0.25
+     }
+    ],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 844,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "anton",
+     "jetbrains mono",
+     "space grotesk"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 4447,
+    "margins": {
+     "left": 27,
+     "right": 27
+    },
+    "sections": [
+     {
+      "sel": "div.pin-spacer",
+      "tag": "div",
+      "top": 0,
+      "height": 2532,
+      "words": 0,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": null,
+      "right": null,
+      "textLeft": null,
+      "textRight": null,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#manifesto.bg-ink.px-[7%]",
+      "tag": "section",
+      "top": 2532,
+      "height": 547,
+      "words": 25,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "No notifications.",
+       "size": 48,
+       "tag": "h2"
+      },
+      "left": 27,
+      "right": 27,
+      "textLeft": 27,
+      "textRight": 27,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "section#specifications.px-[7%].py-11",
+      "tag": "section",
+      "top": 3079,
+      "height": 847,
+      "words": 34,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Concept",
+       "size": 39,
+       "tag": "h2"
+      },
+      "left": 27,
+      "right": 27,
+      "textLeft": 27,
+      "textRight": 27,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "footer#waitlist.border-t.border-ink",
+      "tag": "footer",
+      "top": 3926,
+      "height": 521,
+      "words": 28,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "SLAB // E1",
+       "size": 77,
+       "tag": "p"
+      },
+      "left": 27,
+      "right": 27,
+      "textLeft": 27,
+      "textRight": 27,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "SLAB // E1",
+      "size": 67,
+      "top": 236,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 27,
+      "n": 6
+     }
+    ],
+    "leftBlocks": 6,
+    "bodySize": 18,
+    "stage": true,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "FAIL",
+   "id": "headline-lines",
+   "width": 1440,
+   "message": "1 headline(s) wrap past two lines at 1440px: \"NO NOTIFICATIONS. NO FEEDS. A CURSOR.\" → 3 lines (6 words, 129.6px)",
+   "fix": "Cut words first (a headline is a title, not a sentence). Then give it a wider measure. Lower the size only as a last resort and never below the scale you chose. A real statement paragraph belongs in a <p> or <blockquote> at 36px or less."
+  },
+  {
+   "level": "FAIL",
+   "id": "eyebrow",
+   "width": 1440,
+   "message": "1 eyebrow/kicker label(s) above headings: \"02 / Manifesto\" above \"NO NOTIFICATIONS. NO FEEDS. A CURSOR.\"",
+   "fix": "Delete them. If the label carried real information, fold it into the headline or the supporting sentence.",
+   "alsoAt": [
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "mono",
+   "width": 1440,
+   "message": "Monospace type outside code: JetBrains Mono — e.g. \"SLAB / E1\", \"Concept hardware\", \"Pocket e-ink computer\", \"Fig. 01 / Device study\"",
+   "fix": "Set it in the text face. Monospace is for literal code inside <pre>/<code> only.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "numbering",
+   "width": 1440,
+   "message": "Decorative index numbers: \"Fig. 01 / Device study\", \"01 / Poster\", \"02 / Manifesto\", \"03 / Hardware\", \"04 / Waitlist demo\"",
+   "fix": "Remove them. If order truly matters, write it into the words (\"First, …\") or use a real <ol>.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "micro-label",
+   "width": 1440,
+   "message": "8 tiny uppercase letter-spaced labels (e.g. \"SLAB / E1\", \"Concept hardware\", \"Pocket e-ink computer\", \"02 / Manifesto\").",
+   "fix": "Use sentence-case text at a readable size, or delete the label.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "hairline",
+   "width": 1440,
+   "message": "8 thin rule(s)/divider line(s): header.relative.flex 1293px | div.relative.flex 1293px | div.flex.items-center 1293px | p.max-w-[25ch].border-t 310px",
+   "fix": "Delete. Separate with space, a tone change, or scale. Lines are only for real tables and form fields.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "palette-cream",
+   "width": 1440,
+   "message": "Yellow-cream background (page background #edebe4, button #edebe4, text #edebe4).",
+   "fix": "Use the drawn palette. If you want warmth, take a low-chroma stone or bone, not a yellow cream.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "font-count",
+   "width": 1440,
+   "message": "3 typefaces in use (Space Grotesk, JetBrains Mono, Anton).",
+   "fix": "Two at most.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "few-pictures",
+   "width": 1440,
+   "message": "Only 0 picture(s) on the page (0 photographs, footage or raster images, 0 interface fragments). Drawings in SVG do not count.",
+   "fix": "Find real pictures of the subject's world with scripts/assets.mjs (photographs, archival images, maps, engravings, footage), download them to assets/ and give them room: a hero picture, one per section that has a subject, a full-width band. At least four, usually six to twelve."
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "FAIL",
+   "id": "no-title",
+   "width": 1440,
+   "message": "The page has no visible h1.",
+   "fix": "Give the first screen a clear title in an h1 that says what this is (a name with what it does, the product with what it is for, the event with its date and place)."
+  },
+  {
+   "level": "WARN",
+   "id": "pinned-over-picture",
+   "width": 1440,
+   "message": "Pinned large text slides across pictures while the page scrolls: \"SLAB // E1\" (screen 2, 100% over a picture)",
+   "fix": "Jurors read a pinned title crossing drawings or photographs as a collision. Keep the pictures in the column the title does not occupy, or unpin it.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "still-page",
+   "width": 1440,
+   "message": "Only 6 element(s) moved while the page loaded and scrolled.",
+   "fix": "Build the motion layer (SKILL.md step 9, references/motion.md): the signature move, an entrance for the parts of every section, feedback on every control, and one moving picture. Transform and opacity only, with a reduced-motion fallback."
+  },
+  {
+   "level": "FAIL",
+   "id": "empty-screens",
+   "width": 1440,
+   "message": "2 of 6 desktop screens are almost empty ground (under 20% of the screen holds text, a picture or a colour field): screens 3, 5.",
+   "fix": "An empty screen is a rest only once per page. Elsewhere it means the section is underbuilt: set its content larger, give it the full information, put it on a colour field, or cut it."
+  },
+  {
+   "level": "FAIL",
+   "id": "headline-lines",
+   "width": 768,
+   "message": "1 headline(s) wrap past two lines at 768px: \"NO NOTIFICATIONS. NO FEEDS. A CURSOR.\" → 4 lines (6 words, 69.1px)",
+   "fix": "Cut words first (a headline is a title, not a sentence). Then give it a wider measure. Lower the size only as a last resort and never below the scale you chose. A real statement paragraph belongs in a <p> or <blockquote> at 32px or less."
+  },
+  {
+   "level": "WARN",
+   "id": "name-only-title",
+   "width": 768,
+   "message": "The h1 is a bare name (\"SLAB // E1\") and nothing else on the first screen says what this is.",
+   "fix": "Keep the name if it leads, and give the line under it (18px or more) the plain words: what it is, for whom, where or when. In the study of 97 Sites of the Day, first screens that named nothing lost usability and content points.",
+   "alsoAt": [
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "headline-lines",
+   "width": 390,
+   "message": "1 headline(s) wrap past two lines at 390px: \"NO NOTIFICATIONS. NO FEEDS. A CURSOR.\" → 3 lines (6 words, 48px)",
+   "fix": "Cut words first (a headline is a title, not a sentence). Then give it a wider measure. Lower the size only as a last resort and never below the scale you chose. A real statement paragraph belongs in a <p> or <blockquote> at 24px or less."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "C:\\Users\\2026\\Downloads\\code\\.taste-skill\\before\\desktop-fold.jpg",
+   "pages": [
+    "C:\\Users\\2026\\Downloads\\code\\.taste-skill\\before\\desktop-page-01.jpg",
+    "C:\\Users\\2026\\Downloads\\code\\.taste-skill\\before\\desktop-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "C:\\Users\\2026\\Downloads\\code\\.taste-skill\\before\\tablet-fold.jpg",
+   "pages": [
+    "C:\\Users\\2026\\Downloads\\code\\.taste-skill\\before\\tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\2026\\Downloads\\code\\.taste-skill\\before\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\2026\\Downloads\\code\\.taste-skill\\before\\mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

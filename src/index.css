@@ -24,6 +24,15 @@
     outline-offset: 2px;
   }
 
+  [data-intro='pending'] [data-grid-line] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  [data-intro='pending'] [data-copy-line] {
+    clip-path: inset(0% -4% 100% -4%);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

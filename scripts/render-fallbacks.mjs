@@ -64,8 +64,8 @@ function rasterize(outWidth, outHeight, name) {
     for (let i = 0; i < count; i += 3) {
       const a = points[vertex(i)], b = points[vertex(i + 1)], c = points[vertex(i + 2)]
       if (mesh.name === 'ChassisBody') {
-        const offset = p => ({ x: p.x - .010 * density, y: p.y + .014 * density, z: -.22 })
-        triangle(offset(a), offset(b), offset(c), 0x5b584e, 161)
+        const offset = p => ({ x: p.x - .005 * density, y: p.y + .007 * density, z: -.22 })
+        triangle(offset(a), offset(b), offset(c), 0x5b584e, 77)
       }
       const facing = new Vector3().fromBufferAttribute(normal, vertex(i)).dot(light)
       const rgb = mesh.name === 'EInkScreen' ? 0xc7c4b8 : palette[facing >= .73 ? 2 : facing >= .22 ? 1 : 0]
@@ -92,7 +92,8 @@ function rasterize(outWidth, outHeight, name) {
   }
   const python = 'from PIL import Image\nimport sys\nw,h=map(int,sys.argv[1:3]); image=Image.frombytes("RGBA",(w,h),sys.stdin.buffer.read()); image.resize((w//2,h//2),Image.Resampling.LANCZOS).save(sys.argv[3], "WEBP", quality=92, method=6)'
   const file = `public/images/fallback-${name}.webp`
-  const converted = spawnSync('python3', ['-c', python, w, h, file], { input: pixels, stdio: ['pipe', 'inherit', 'inherit'] })
+  let converted = spawnSync('python3', ['-c', python, w, h, file], { input: pixels, stdio: ['pipe', 'inherit', 'inherit'] })
+  if (converted.status !== 0) converted = spawnSync('python', ['-c', python, w, h, file], { input: pixels, stdio: ['pipe', 'inherit', 'inherit'] })
   if (converted.status !== 0) throw converted.error ?? new Error(`WebP encoding failed: ${file}`)
   console.log(`${file} · ${outWidth} × ${outHeight}`)
 }

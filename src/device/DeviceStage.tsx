@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { posterPose, type Pose } from './pose'
 import type { ScreenContent } from '../terminal'
 const controls = [
@@ -8,7 +8,7 @@ const controls = [
   { name: 'zoom', min: .75, max: 1.12, step: .01 },
 ] as const
 
-export type StageControls = { lift: (progress: number) => void; pulse: (code: string) => void }
+export type StageControls = { lift: (progress: number) => void; pulse: (code: string) => void; settle: (progress: number) => void }
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
 
 export default function DeviceStage({ illustration, screen, ready, focusTerminal, api, reduced, onLive }: {
@@ -24,6 +24,9 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
   const canvas = useRef<HTMLCanvasElement>(null)
   const poseRef = useRef(posterPose)
   const progress = useRef(reduced ? 1 : 0)
+  const entry = useRef(1)
+  const invalidateRef = useRef<() => void>(() => {})
+  const viewRef = useRef<Awaited<ReturnType<typeof import('./scene')['createDeviceScene']>> | undefined>(undefined)
   const latest = useRef(screen)
   const drag = useRef({ x: 0, y: 0, held: false })
   const pointer = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null)
@@ -39,6 +42,28 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
   const base = import.meta.env.BASE_URL
 
   useEffect(() => { onLive(status === 'live') }, [status, onLive])
+
+  useLayoutEffect(() => {
+    api.current = {
+      lift(next) {
+        progress.current = next
+        if (next < .99) {
+          drag.current = { x: 0, y: 0, held: false }
+          pointer.current = null
+        }
+        invalidateRef.current()
+      },
+      pulse(code) {
+        viewRef.current?.pulse(code, performance.now())
+        invalidateRef.current()
+      },
+      settle(next) {
+        entry.current = next
+        invalidateRef.current()
+      },
+    }
+    return () => { api.current = null }
+  }, [api])
 
   useEffect(() => {
     latest.current = screen
@@ -73,7 +98,6 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
     let idleTimer = 0
     let lastFrame = 0
     let lastMetrics = 0
-    let view: Awaited<ReturnType<typeof import('./scene')['createDeviceScene']>> | undefined
 
     function fail(error?: unknown) {
       if (failed || aborter.signal.aborted) return
@@ -87,14 +111,15 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
     }
 
     function invalidate() {
-      if (!view || failed || !visible || document.hidden || frame) return
+      if (!viewRef.current || failed || !visible || document.hidden || frame) return
       frame = requestAnimationFrame(at => {
         frame = 0
-        if (!view || failed || !visible || document.hidden) return
+        if (!viewRef.current || failed || !visible || document.hidden) return
         const nextWidth = wrapper.clientWidth
         const nextHeight = wrapper.clientHeight
         if (!nextWidth || !nextHeight) return
         try {
+          const view = viewRef.current
           if (width !== nextWidth || height !== nextHeight) {
             width = nextWidth
             height = nextHeight
@@ -106,7 +131,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
             offset.x = Math.abs(offset.x) < .08 ? 0 : offset.x * damping
             offset.y = Math.abs(offset.y) < .08 ? 0 : offset.y * damping
           }
-          view.present(poseRef.current, progress.current, offset.x, offset.y)
+          view.present(poseRef.current, progress.current, offset.x, offset.y, entry.current)
           view.screen(latest.current)
           const movingKeys = view.render(at)
           if (stat.current && (at - lastMetrics > 140 || !stat.current.textContent)) {
@@ -124,7 +149,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
             live = true
             setStatus('live')
           }
-          if (movingKeys || !offset.held && (offset.x || offset.y)) invalidate()
+          if (movingKeys || entry.current < 1 || !offset.held && (offset.x || offset.y)) invalidate()
         } catch (error) {
           fail(error)
         }
@@ -140,20 +165,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
     intersection.observe(wrapper)
     document.addEventListener('visibilitychange', invalidate)
     wake.current = invalidate
-    api.current = {
-      lift(next) {
-        progress.current = next
-        if (next < .99) {
-          drag.current = { x: 0, y: 0, held: false }
-          pointer.current = null
-        }
-        invalidate()
-      },
-      pulse(code) {
-        view?.pulse(code, performance.now())
-        invalidate()
-      },
-    }
+    invalidateRef.current = invalidate
     async function start() {
       if (started || aborter.signal.aborted) return
       started = true
@@ -166,14 +178,14 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
       try {
         const { createDeviceScene } = await import('./scene')
         if (aborter.signal.aborted) return
-        view = await createDeviceScene(surface, {
+        viewRef.current = await createDeviceScene(surface, {
           signal: aborter.signal,
           forceWebGL: new URLSearchParams(window.location.search).has('webgl'),
           onLost: () => fail(),
         })
         if (aborter.signal.aborted) return
         clearTimeout(startDeadline)
-        setBackend(view.backend)
+        setBackend(viewRef.current.backend)
         invalidate()
       } catch (error) {
         fail(error)
@@ -191,11 +203,12 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
       clearTimeout(idleTimer)
       cancelAnimationFrame(frame)
       aborter.abort()
-      view?.dispose()
+      viewRef.current?.dispose()
+      viewRef.current = undefined
+      invalidateRef.current = () => {}
       resize.disconnect()
       intersection.disconnect()
       document.removeEventListener('visibilitychange', invalidate)
-      api.current = null
       wake.current = () => {}
     }
   }, [api])
@@ -263,9 +276,9 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
           <output ref={stat} aria-live="off">{status !== 'live' ? 'No active render' : ''}</output>
         </div>}
       </div>
-      {ready && <button type="button" aria-label="Toggle developer statistics" aria-pressed={dev} onClick={() => { setDev(!dev); wake.current() }} className="absolute top-0 left-0 z-10 min-h-11 min-w-11 border border-ink bg-paper px-2 font-mono text-sm hover:bg-ink hover:text-paper">DEV</button>}
+      {ready && <button type="button" aria-label="Toggle developer statistics" aria-pressed={dev} onClick={() => { setDev(!dev); wake.current() }} className="absolute top-0 left-0 z-10 min-h-11 min-w-11 border border-ink px-2 font-mono text-sm hover:bg-ink hover:text-paper">DEV</button>}
       {showPose && (
-        <fieldset className="mt-3 border border-ink bg-paper px-3 pb-3 font-mono text-sm">
+        <fieldset className="mt-3 border border-ink px-3 pb-3 font-mono text-sm">
           <legend className="px-1 uppercase">Poster pose</legend>
           <div className="grid grid-cols-2 gap-x-4 sm:grid-cols-4">
             {controls.map(({ name, min, max, step }) => (

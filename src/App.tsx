@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -36,18 +36,82 @@ const keyboard = [
   [1.15, 1.15, 1.15, 5.45, 1.15, 1.15, 1.15, 1.15],
 ]
 
-function PosterGrid() {
+const maskSlots = 6
+
+function PosterGrid({ ready }: { ready: boolean }) {
+  const mobileSvg = useRef<SVGSVGElement>(null)
+  const desktopSvg = useRef<SVGSVGElement>(null)
+  const mobileRects = useRef<(SVGRectElement | null)[]>([])
+  const desktopRects = useRef<(SVGRectElement | null)[]>([])
+
+  useEffect(() => {
+    const update = () => {
+      const hero = document.getElementById('poster')
+      if (!hero) return
+      const holes = Array.from(hero.querySelectorAll<HTMLElement>('[data-grid-hole]'))
+      for (const [svg, rects, vbWidth, vbHeight] of [
+        [mobileSvg.current, mobileRects.current, 400, 800],
+        [desktopSvg.current, desktopRects.current, 1400, 800],
+      ] as const) {
+        if (!svg) continue
+        const bounds = svg.getBoundingClientRect()
+        if (!bounds.width || !bounds.height) continue
+        rects.forEach((rect, index) => {
+          if (!rect) return
+          const hole = holes[index]
+          if (!hole) {
+            rect.setAttribute('width', '0')
+            return
+          }
+          const r = hole.getBoundingClientRect()
+          const pad = 6
+          rect.setAttribute('x', String((r.left - bounds.left) / bounds.width * vbWidth - pad))
+          rect.setAttribute('y', String((r.top - bounds.top) / bounds.height * vbHeight - pad))
+          rect.setAttribute('width', String(Math.max(0, r.width / bounds.width * vbWidth + pad * 2)))
+          rect.setAttribute('height', String(Math.max(0, r.height / bounds.height * vbHeight + pad * 2)))
+        })
+      }
+    }
+    update()
+    window.addEventListener('resize', update)
+    window.addEventListener('scroll', update, { passive: true })
+    return () => {
+      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', update)
+    }
+  }, [ready])
+
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <svg className="size-full md:hidden" viewBox="0 0 400 800" preserveAspectRatio="none">
-        {mobileGrid.map((d, index) => (
-          <path key={d} d={d} fill="none" stroke="currentColor" strokeOpacity={index === 0 || index === 2 ? .42 : .16} vectorEffect="non-scaling-stroke" />
-        ))}
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+      <svg ref={mobileSvg} className="size-full md:hidden" viewBox="0 0 400 800" preserveAspectRatio="none">
+        <defs>
+          <mask id="grid-mask-mobile" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="800">
+            <rect width="400" height="800" fill="white" />
+            {Array.from({ length: maskSlots }, (_, index) => (
+              <rect key={index} ref={el => { mobileRects.current[index] = el }} fill="black" />
+            ))}
+          </mask>
+        </defs>
+        <g mask="url(#grid-mask-mobile)">
+          {mobileGrid.map((d, index) => (
+            <path key={d} data-grid-line d={d} pathLength={1} fill="none" stroke="currentColor" strokeOpacity={index === 0 || index === 2 ? .42 : .16} vectorEffect="non-scaling-stroke" />
+          ))}
+        </g>
       </svg>
-      <svg className="hidden size-full md:block" viewBox="0 0 1400 800" preserveAspectRatio="none">
-        {desktopGrid.map((d, index) => (
-          <path key={d} d={d} fill="none" stroke="currentColor" strokeOpacity={index === 0 || index === 2 ? .43 : .19} vectorEffect="non-scaling-stroke" />
-        ))}
+      <svg ref={desktopSvg} className="hidden size-full md:block" viewBox="0 0 1400 800" preserveAspectRatio="none">
+        <defs>
+          <mask id="grid-mask-desktop" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="800">
+            <rect width="1400" height="800" fill="white" />
+            {Array.from({ length: maskSlots }, (_, index) => (
+              <rect key={index} ref={el => { desktopRects.current[index] = el }} fill="black" />
+            ))}
+          </mask>
+        </defs>
+        <g mask="url(#grid-mask-desktop)">
+          {desktopGrid.map((d, index) => (
+            <path key={d} data-grid-line d={d} pathLength={1} fill="none" stroke="currentColor" strokeOpacity={index === 0 || index === 2 ? .43 : .19} vectorEffect="non-scaling-stroke" />
+          ))}
+        </g>
       </svg>
     </div>
   )
@@ -79,7 +143,7 @@ function DeviceIllustration() {
   return (
     <svg role="img" aria-label="Technical illustration of the SLAB E1, showing its e-paper display, compact keyboard, and side ports" viewBox="0 0 816 600" className="block h-auto w-full">
       {/* The shadow is an offset print silhouette, separate from the device. */}
-      <path d={shell} transform="matrix(.79 -.39 .66 .62 25 310)" fill="#7c7a72" />
+      <path d={shell} transform="matrix(.79 -.39 .66 .62 49.5 290)" fill="#5b584e" fillOpacity=".3" />
       <g transform="translate(74 270)" stroke="#292824" strokeWidth="1.55" strokeLinejoin="round">
         <g transform="matrix(.79 -.39 .66 .62 0 32)">
           <path d={shell} fill="#77756d" />
@@ -135,6 +199,7 @@ export default function App() {
   const lenisRef = useRef<Lenis | null>(null)
   const tuning = new URLSearchParams(window.location.search).has('pose')
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [introDone, setIntroDone] = useState(() => reduced || tuning)
   const [mode, setMode] = useState<ScreenContent['mode']>(() => reduced && !tuning ? 'terminal' : 'blank')
   const [isLive, setLive] = useState(false)
   const ready = mode === 'terminal'
@@ -157,6 +222,41 @@ export default function App() {
       const tick = (time: number) => lenis.raf(time * 1000)
       gsap.ticker.lagSmoothing(0)
       gsap.ticker.add(tick)
+
+      let skipIntro = () => {}
+      let intro: gsap.core.Timeline | undefined
+      let introTimer = 0
+      const gridLines = gsap.utils.toArray<SVGPathElement>('[data-grid-line]', scope.current)
+      const copyLines = gsap.utils.toArray<HTMLElement>('[data-copy-line]', scope.current)
+      const arrival = { value: 0 }
+      stage.current?.settle(0)
+      const startIntro = () => {
+        intro = gsap.timeline({ onComplete: () => setIntroDone(true) })
+        intro
+          .fromTo(gridLines,
+            { strokeDasharray: 1, strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: .5, stagger: .03, ease: 'power2.out' }, 0)
+          .fromTo(copyLines,
+            { clipPath: 'inset(0% -4% 100% -4%)' },
+            { clipPath: 'inset(-12% -4% -12% -4%)', duration: .32, stagger: .06, ease: 'power2.out' }, .18)
+          .to(arrival, { value: 1, duration: .8, ease: 'power2.out', onUpdate: () => stage.current?.settle(arrival.value) }, .55)
+      }
+      // ponytail: dev-only defer cancels StrictMode's first doomed effect before the intro paints
+      if (import.meta.env.DEV) introTimer = window.setTimeout(startIntro, 120)
+      else startIntro()
+      skipIntro = () => {
+        if (intro?.progress() === 1) return
+        intro?.kill()
+        intro = undefined
+        gsap.set(gridLines, { strokeDashoffset: 0 })
+        gsap.set(copyLines, { clipPath: 'inset(-12% -4% -12% -4%)' })
+        stage.current?.settle(1)
+        setIntroDone(true)
+      }
+      const onEarly = () => skipIntro()
+      window.addEventListener('wheel', onEarly, { passive: true, once: true })
+      window.addEventListener('touchstart', onEarly, { passive: true, once: true })
+      window.addEventListener('scroll', onEarly, { passive: true, once: true })
 
       let lastMode: ScreenContent['mode'] = 'blank'
       let flashDone = false
@@ -188,6 +288,7 @@ export default function App() {
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate(self) {
+          if (self.progress > .001) skipIntro()
           currentProgress = self.progress
           const lift = gsap.parseEase('sine.inOut')(gsap.utils.clamp(0, 1, (self.progress - .2) / .45))
           stage.current?.lift(lift)
@@ -214,6 +315,13 @@ export default function App() {
       })
 
       return () => {
+        window.removeEventListener('wheel', onEarly)
+        window.removeEventListener('touchstart', onEarly)
+        window.removeEventListener('scroll', onEarly)
+        window.clearTimeout(introTimer)
+        intro?.kill()
+        gsap.set(gridLines, { clearProps: 'strokeDasharray,strokeDashoffset' })
+        gsap.set(copyLines, { clearProps: 'clipPath' })
         window.clearTimeout(flashTimer)
         trigger.current = null
         lenisRef.current = null
@@ -233,31 +341,31 @@ export default function App() {
   }
 
   return (
-    <main ref={scope} className="isolate">
+    <main ref={scope} data-intro={introDone ? 'done' : 'pending'} className="isolate">
       <section id="poster" ref={hero} aria-labelledby="poster-title" className={`relative isolate flex min-h-svh flex-col justify-between px-[7%] py-7 md:px-[5.1%] md:py-[5.5svh] ${reduced || tuning ? 'gap-4' : ''}`}>
-      <PosterGrid />
+      <PosterGrid ready={ready} />
       <header className="relative flex min-h-12 items-center justify-between gap-3 border-y border-ink font-mono text-sm uppercase tracking-[.07em]">
         <p className="flex items-center gap-3"><RegistrationMark /> SLAB / E1</p>
         <p className="text-right">Concept hardware</p>
       </header>
 
       <div className="relative grid min-w-0 flex-1 content-center gap-7 py-9 md:grid-cols-[44%_56%] md:items-center md:gap-0 md:py-5">
-        <div ref={copy} className="relative z-10 w-fit bg-paper pt-[19px] pr-[14px] md:py-5">
-          <p className="mb-5 flex items-center gap-2.5 font-mono text-sm uppercase tracking-[.07em] md:mb-7">
+        <div ref={copy} data-grid-hole className="relative z-10 w-fit pt-[19px] pr-[14px] md:py-5">
+          <p data-copy-line className="mb-5 flex items-center gap-2.5 font-mono text-sm uppercase tracking-[.07em] md:mb-7">
             <span aria-hidden="true" className="inline-block size-2 bg-ink" />
             Pocket e-ink computer
           </p>
-          <h1 id="poster-title" className="whitespace-nowrap font-display text-[clamp(2.5rem,17.2vw,8.5rem)] leading-[.96] tracking-[-.034em] md:text-[clamp(3.25rem,8.3vw,12rem)]">SLAB // E1</h1>
-          <p className="mt-5 max-w-[29ch] text-[clamp(1rem,1.6vw,1.45rem)] leading-[1.28] font-medium md:mt-7 md:max-w-none md:pr-3 lg:whitespace-nowrap">
+          <h1 data-copy-line id="poster-title" className="whitespace-nowrap font-display text-[clamp(2.5rem,17.2vw,8.5rem)] leading-[.96] tracking-[-.034em] md:text-[clamp(3.25rem,8.3vw,12rem)]">SLAB // E1</h1>
+          <p data-copy-line className="mt-5 max-w-[29ch] text-[clamp(1rem,1.6vw,1.45rem)] leading-[1.28] font-medium md:mt-7 md:max-w-none md:pr-3 lg:whitespace-nowrap">
             A quiet computer for developers who hate notifications.
           </p>
         </div>
 
-        <figure ref={figure} className="relative min-w-0 md:-ml-[3%] md:-mr-[1%]">
+        <figure ref={figure} className="relative z-10 min-w-0 md:-ml-[3%] md:-mr-[1%]">
           <DeviceStage illustration={<DeviceIllustration />} screen={screen} ready={ready} focusTerminal={terminal.focus} api={stage} reduced={reduced} onLive={setLive} />
           <figcaption className="mt-3 flex items-center justify-end gap-2.5 text-right font-mono text-sm uppercase text-muted md:mt-1">
             <span aria-hidden="true" className="h-px w-6 bg-muted" />
-            <span className="bg-paper">Fig. 01 / {ready ? 'Terminal' : 'Device study'}</span>
+            <span data-grid-hole>Fig. 01 / {ready ? 'Terminal' : 'Device study'}</span>
           </figcaption>
         </figure>
       </div>
@@ -271,9 +379,9 @@ export default function App() {
       <div className="relative flex min-h-12 items-center justify-between gap-3 border-y border-ink font-mono text-sm uppercase tracking-[.04em]">
         <p>01 / {ready ? 'Terminal' : 'Poster'}</p>
         {!ready && !tuning && !reduced ? (
-          <button type="button" onClick={scrollToBoot} className="min-h-11 bg-paper px-1 text-right uppercase underline-offset-4 hover:underline">Scroll to boot ↓</button>
+          <button type="button" data-grid-hole onClick={scrollToBoot} className="min-h-11 px-1 text-right uppercase underline-offset-4 hover:underline">Scroll to boot ↓</button>
         ) : (
-          <a className="inline-flex min-h-11 items-center bg-paper px-1 text-right uppercase underline-offset-4 hover:underline" href="#manifesto">Manifesto ↓</a>
+          <a data-grid-hole className="inline-flex min-h-11 items-center px-1 text-right uppercase underline-offset-4 hover:underline" href="#manifesto">Manifesto ↓</a>
         )}
       </div>
       </section>

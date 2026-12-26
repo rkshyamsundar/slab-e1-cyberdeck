@@ -175,7 +175,7 @@ export async function createDeviceScene(
       }
     }
 
-    const shadowMaterial = new MeshBasicNodeMaterial({ color: 0x5b584e, opacity: .63, transparent: true, depthWrite: false })
+    const shadowMaterial = new MeshBasicNodeMaterial({ color: 0x5b584e, opacity: .3, transparent: true, depthWrite: false })
     const shadow = new Mesh(new BufferGeometry(), shadowMaterial)
     shadow.frustumCulled = false
     shadow.renderOrder = -1
@@ -192,7 +192,7 @@ export async function createDeviceScene(
       const position = chassis!.geometry.getAttribute('position')
       const points = silhouette(Array.from({ length: position.count }, (_, i) => {
         p.fromBufferAttribute(position, i).applyMatrix4(chassis!.matrixWorld)
-        return { x: p.x - .010, y: p.y - .014 }
+        return { x: p.x - .005, y: p.y - .007 }
       }))
       const positions: number[] = []
       for (let i = 1; i < points.length - 1; i++) {
@@ -211,24 +211,25 @@ export async function createDeviceScene(
     const backend = 'isWebGPUBackend' in renderer.backend ? 'WebGPU' : 'WebGL 2'
     return {
       backend,
-      present(base: Pose, progress: number, dragX: number, dragY: number) {
+      present(base: Pose, progress: number, dragX: number, dragY: number, entry = 1) {
         if (base !== pose) {
           shadow.position.set(0, 0, 0)
           shadow.scale.setScalar(1)
           setPose(base)
         }
         const lerp = (a: number, b: number) => MathUtils.lerp(a, b, progress)
+        const settle = 1 - MathUtils.clamp(entry, 0, 1)
         device.rotation.set(
-          MathUtils.degToRad(lerp(pose.tilt, -6) + dragY),
-          MathUtils.degToRad(lerp(pose.yaw, 8) + dragX),
-          MathUtils.degToRad(lerp(pose.roll, -2)),
+          MathUtils.degToRad(lerp(pose.tilt, -6) + dragY + settle * 7),
+          MathUtils.degToRad(lerp(pose.yaw, 8) + dragX - settle * 10),
+          MathUtils.degToRad(lerp(pose.roll, -2) + settle * 5),
         )
-        device.position.y = .012 * Math.sin(progress * Math.PI) + .003 * progress
+        device.position.y = .012 * Math.sin(progress * Math.PI) + .003 * progress + settle * .014
         camera.zoom = lerp(pose.zoom, .98)
         camera.updateProjectionMatrix()
         shadow.position.set(.008 * progress, -.02 * progress, 0)
         shadow.scale.setScalar(1 - .32 * progress)
-        shadowMaterial.opacity = .63 - .43 * progress
+        shadowMaterial.opacity = (.3 - .2 * progress) * (1 - settle)
       },
       screen: display.write,
       pulse(code: string, at: number) {
