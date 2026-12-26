@@ -265,8 +265,8 @@ export default function App() {
             { strokeDasharray: 1, strokeDashoffset: 1 },
             { strokeDashoffset: 0, duration: .5, stagger: .03, ease: 'power2.out' }, 0)
           .fromTo(copyLines,
-            { clipPath: 'inset(0% -4% 100% -4%)' },
-            { clipPath: 'inset(-12% -4% -12% -4%)', duration: .32, stagger: .06, ease: 'power2.out' }, .18)
+            { clipPath: 'inset(0% -2% 100% -2%)' },
+            { clipPath: 'inset(-8% -2% -8% -2%)', duration: .3, stagger: .05, ease: 'power2.out' }, .15)
           .to(arrival, { value: 1, duration: .8, ease: 'power2.out', onUpdate: () => stage.current?.settle(arrival.value) }, .55)
       }
       // ponytail: dev-only defer cancels StrictMode's first doomed effect before the intro paints
@@ -412,8 +412,11 @@ export default function App() {
         <div data-scroll-progress className="-mt-px h-px w-full origin-left bg-ink" style={{ transform: 'scaleX(0)' }} />
         <div className="flex justify-between px-[7%] pt-1 font-mono text-[10px] uppercase tracking-[.08em] text-muted md:px-[5.1%]">
           {['01', '02', '03', '04'].map((num, index) => (
-            <span key={num} data-progress-num={index} className="opacity-40">{num}</span>
+            <span key={num} data-progress-num={index} className="opacity-90">{num}</span>
           ))}
+        </div>
+        <div data-status-tag className="absolute inset-x-0 bottom-0 z-10 text-[10px] uppercase tracking-[.1em] text-[text-muted] opacity-0 transition-opacity[200ms] md:bottom-2">
+          <span>SLAB // E1</span>
         </div>
       </div>
       <section id="poster" ref={hero} aria-labelledby="poster-title" className={`relative isolate flex min-h-svh flex-col justify-between px-[7%] py-7 md:px-[5.1%] md:py-[5.5svh] ${reduced || tuning ? 'gap-4' : ''}`}>
@@ -433,6 +436,9 @@ export default function App() {
           <p data-copy-line className="mt-5 max-w-[29ch] text-[clamp(1rem,1.6vw,1.45rem)] leading-[1.28] font-medium md:mt-7 md:max-w-none md:pr-3 lg:whitespace-nowrap">
             A quiet computer for developers who hate notifications.
           </p>
+          <a href="#waitlist" className="mt-4 inline-flex items-center rounded-[0px] bg-[#FF4F00] text-black font-medium px-4 py-2 shadow-[4px_4px_0_#111111] hover:bg-[#FF6E00] transition-colors">
+            JOIN WAITLIST // DEMO
+          </a>
         </div>
 
         <figure ref={figure} className="relative z-10 min-w-0 md:-ml-[3%] md:-mr-[1%]">
