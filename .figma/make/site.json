@@ -1,0 +1,11 @@
+{
+  "title": "SLAB // E1",
+  "description": "Explore a pocket e-ink Linux cyberdeck through an interactive 3D showcase with a live terminal, concept specs, and a notification-free vision for developers.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

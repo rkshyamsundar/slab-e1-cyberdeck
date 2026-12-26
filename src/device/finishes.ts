@@ -1,0 +1,11 @@
+export const finishes: Record<string, [number, number, number]> = {
+  ChassisBody: [0x827e73, 0xb5b0a3, 0xe4e0d4],
+  PanelSeamAccents: [0x6b685f, 0xa39f93, 0xcec9bb],
+  ScreenRecessWalls: [0x43413a, 0x66635b, 0x918d83],
+  KeyboardWell: [0x393730, 0x4c4941, 0x57544b],
+  KeyboardKeys: [0x6e6a60, 0x9f9b90, 0xe9e6dc],
+  CornerScrews: [0x36342e, 0x68645a, 0x9d988a],
+  LeftSidePorts: [0x24231f, 0x36342e, 0x48463e],
+  LeftSidePortTrim: [0x4c4941, 0x777468, 0x979184],
+  BackRubberFeet: [0x35342f, 0x494740, 0x5d5a52],
+}
