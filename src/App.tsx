@@ -268,6 +268,7 @@ export default function App() {
   const hero = useRef<HTMLElement>(null)
   const copy = useRef<HTMLDivElement>(null)
   const figure = useRef<HTMLElement>(null)
+  const poster = useRef<HTMLDivElement>(null)
   const calloutLayer = useRef<HTMLDivElement>(null)
   const stage = useRef<StageControls | null>(null)
   const trigger = useRef<ScrollTrigger | null>(null)
@@ -373,18 +374,16 @@ export default function App() {
         }
       }
       setMode('blank')
+      const place = (lift: number) => {
+        const wide = window.innerWidth >= 768
+        if (poster.current) gsap.set(poster.current, wide ? { xPercent: -41.7 * lift, yPercent: -11 * lift, scale: 1 + .15 * lift } : { clearProps: 'transform' })
+        if (figure.current) gsap.set(figure.current, wide ? { clearProps: 'transform' } : { y: -Math.min(86, figure.current.offsetHeight * .26) * lift })
+      }
       const timeline = gsap.timeline()
       timeline
         .to({}, { duration: 1 }, 0)
         .to(copy.current, { x: () => window.innerWidth >= 768 ? -64 : 0, y: () => window.innerWidth < 768 ? -27 : 0, autoAlpha: 0, ease: 'power2.out', duration: .36 }, .22)
         .to(calloutLayer.current, { autoAlpha: 0, ease: 'power2.out', duration: .2 }, .2)
-        .to(figure.current, {
-          xPercent: () => window.innerWidth >= 768 ? -41.7 : 0,
-          yPercent: () => window.innerWidth >= 768 ? -11 : 0,
-          y: () => window.innerWidth < 768 ? -Math.min(86, (figure.current?.offsetHeight ?? 300) * .26) : 0,
-          scale: () => window.innerWidth >= 768 ? 1.15 : 1,
-          ease: 'sine.inOut', duration: .45,
-        }, .20)
       trigger.current = ScrollTrigger.create({
         animation: timeline,
         trigger: hero.current,
@@ -398,6 +397,7 @@ export default function App() {
           if (self.progress > .001) skipIntro()
           currentProgress = self.progress
           const lift = gsap.parseEase('sine.inOut')(gsap.utils.clamp(0, 1, (self.progress - .2) / .45))
+          place(lift)
           stage.current?.lift(lift)
           if (self.progress < .68) {
             window.clearTimeout(flashTimer)
@@ -466,6 +466,7 @@ export default function App() {
         intro?.kill()
         gsap.set(gridLines, { clearProps: 'strokeDasharray,strokeDashoffset' })
         gsap.set(copyLines, { clearProps: 'clipPath' })
+        gsap.set([poster.current, figure.current].filter(Boolean), { clearProps: 'transform' })
         window.clearTimeout(flashTimer)
         trigger.current = null
         lenisRef.current = null
@@ -485,11 +486,11 @@ export default function App() {
   }
 
   return (
-    <main ref={scope} data-intro={introDone ? 'done' : 'pending'} className="isolate">
+    <main ref={scope} data-intro={introDone ? 'done' : 'pending'} className="isolate [--hero-x:7%] md:[--hero-x:5.1%]">
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="h-px w-full bg-ink/15" />
         <div data-scroll-progress className="-mt-px h-px w-full origin-left bg-accent" style={{ transform: 'scaleX(0)' }} />
-        <div className="flex justify-between px-[7%] pt-1 font-mono text-[10px] uppercase tracking-[.08em] text-muted md:px-[5.1%]">
+        <div className="flex justify-between px-[7%] pt-1 font-mono text-[10px] uppercase tracking-[.08em] text-muted md:px-[var(--hero-x)]">
           {['01', '02', '03', '04'].map((num, index) => (
             <span key={num} data-progress-num={index} className="opacity-90">{num}</span>
           ))}
@@ -508,12 +509,12 @@ export default function App() {
         <RegistrationMark className="absolute right-[2%] bottom-[2.4%]" />
       </div>
 
-      <header className="relative z-20 mx-[7%] flex h-12 shrink-0 items-center justify-between gap-3 border-y border-ink font-mono text-[11px] uppercase tracking-[.07em] md:absolute md:top-[6%] md:right-[5.1%] md:left-[5.1%] md:mx-0 md:h-[6%] md:text-sm">
+      <header className="relative z-20 mx-[7%] flex h-12 shrink-0 items-center justify-between gap-3 border-y border-ink font-mono text-[11px] uppercase tracking-[.07em] md:absolute md:top-[6%] md:right-[var(--hero-x)] md:left-[var(--hero-x)] md:mx-0 md:h-[6%] md:text-sm">
         <p data-grid-hole>SLAB / E1</p>
         <p data-grid-hole className="text-right">CONCEPT HARDWARE</p>
       </header>
 
-      <div className="relative z-20 mt-4 flex items-center justify-end px-[7%] md:absolute md:top-[15%] md:right-[5.1%] md:left-[5.1%] md:mt-0 md:justify-between md:px-0">
+      <div data-nav-row className="relative z-20 mt-4 flex items-center justify-end px-[7%] md:absolute md:top-[15%] md:right-[var(--hero-x)] md:left-[var(--hero-x)] md:mt-0 md:justify-between md:px-0">
         <nav aria-label="Poster sections" className="hidden items-center gap-5 font-mono text-sm tracking-[.07em] md:flex">
           {navLinks.map(link => link.terminal ? (
             <button key={link.label} type="button" data-grid-hole onClick={scrollToBoot} className={`${navLink} cursor-pointer`}>{link.label}</button>
@@ -528,18 +529,18 @@ export default function App() {
       </div>
 
       <div ref={copy} className="pointer-events-none relative z-10 flex flex-col items-start px-[7%] pt-5 md:absolute md:inset-0 md:block md:p-0">
-        <p data-copy-line className="relative flex items-center gap-2.5 font-mono text-xs uppercase tracking-[.07em] md:absolute md:top-[42%] md:left-[5.1%] md:text-sm">
+        <p data-copy-line className="relative flex items-center gap-2.5 font-mono text-xs uppercase tracking-[.07em] md:absolute md:top-[42%] md:left-[var(--hero-x)] md:text-sm">
           <span aria-hidden="true" className="inline-block size-2 shrink-0 bg-ink" />
           <span data-grid-hole>POCKET E-INK COMPUTER</span>
         </p>
-        <h1 data-copy-line id="poster-title" data-grid-hole className="relative mt-3 font-display text-[clamp(2.9rem,16.4vw,5rem)] leading-[.95] tracking-[-.03em] whitespace-nowrap md:absolute md:top-[48.2%] md:left-[5.1%] md:mt-0 md:text-[clamp(3rem,min(8.55vw,15.6svh),11rem)] md:leading-[1]">
+        <h1 data-copy-line id="poster-title" data-grid-hole className="relative mt-3 font-display text-[clamp(2.9rem,16.4vw,5rem)] leading-[.95] tracking-[-.03em] whitespace-nowrap md:absolute md:top-[48.2%] md:left-[var(--hero-x)] md:mt-0 md:pl-0.5 md:text-[clamp(3rem,min(8.55vw,15.6svh),11rem)] md:leading-[1]">
           SLAB // E1
         </h1>
-        <p data-copy-line data-grid-hole className="relative mt-4 max-w-[30ch] text-[clamp(1.05rem,4.4vw,1.3rem)] leading-[1.3] font-medium md:absolute md:top-[69%] md:left-[5.1%] md:mt-0 md:max-w-[29ch] md:text-[clamp(1.05rem,1.35vw,1.35rem)]">
+        <p data-copy-line data-grid-hole className="relative mt-4 max-w-[30ch] text-[clamp(1.05rem,4.4vw,1.3rem)] leading-[1.3] font-medium md:absolute md:top-[69%] md:left-[var(--hero-x)] md:mt-0 md:max-w-[29ch] md:text-[clamp(1.05rem,1.35vw,1.35rem)] xl:max-w-none xl:whitespace-nowrap">
           A quiet computer for developers who hate notifications.
         </p>
-        <div className="pointer-events-auto relative mt-6 flex flex-wrap items-center gap-x-[14px] gap-y-4 md:absolute md:top-[77%] md:left-[5.1%] md:mt-0 md:flex-nowrap">
-          <a href="#waitlist" className="inline-flex h-14 w-[260px] shrink-0 items-center justify-center bg-accent font-mono text-sm font-medium tracking-[.06em] text-ink uppercase shadow-[4px_4px_0_#111111] transition-[translate,box-shadow] hover:translate-0.5 hover:shadow-[2px_2px_0_#111111] md:w-[min(260px,18.5vw)]">
+        <div className="pointer-events-auto relative mt-6 flex flex-wrap items-center gap-x-[14px] gap-y-4 md:absolute md:top-[77%] md:left-[var(--hero-x)] md:mt-0 md:flex-nowrap md:items-stretch md:gap-x-6">
+          <a href="#waitlist" className="inline-flex h-14 w-[260px] shrink-0 items-center justify-center bg-accent font-mono text-sm font-medium tracking-[.06em] text-ink uppercase shadow-[4px_4px_0_#111111] transition-[translate,box-shadow] hover:translate-0.5 hover:shadow-[2px_2px_0_#111111] md:h-auto md:w-[min(260px,18.5vw)]">
             JOIN WAITLIST // DEMO
           </a>
           <div role="group" aria-label="Key specifications" className="w-[270px] border border-ink bg-paper font-mono text-xs leading-none tracking-[.02em] uppercase md:w-[min(270px,19.2vw)]">
@@ -550,11 +551,11 @@ export default function App() {
         </div>
       </div>
 
-      <figure ref={figure} className="relative z-10 mx-[7%] mt-5 md:absolute md:top-[18%] md:left-[46%] md:mx-0 md:mt-0 md:w-[min(48vw,98svh)]">
-        <DeviceStage illustration={<DeviceIllustration />} screen={screen} ready={ready} focusTerminal={terminal.focus} api={stage} reduced={reduced} onLive={setLive} onAnchors={setAnchors} />
+      <figure ref={figure} className="relative z-10 mx-[7%] mt-5 md:absolute md:inset-0 md:mx-0 md:mt-0">
+        <DeviceStage illustration={<DeviceIllustration />} screen={screen} ready={ready} focusTerminal={terminal.focus} api={stage} reduced={reduced} onLive={setLive} onAnchors={setAnchors} posterRef={poster} />
       </figure>
 
-      <div className="relative z-10 mt-3 mr-[7%] self-end text-right font-mono text-xs leading-[1.5] tracking-[.04em] text-muted uppercase md:absolute md:right-[5.1%] md:bottom-[3.4%] md:mt-0 md:mr-0">
+      <div className="relative z-10 mt-3 mr-[7%] self-end text-right font-mono text-xs leading-[1.5] tracking-[.04em] text-muted uppercase md:absolute md:right-[var(--hero-x)] md:bottom-[3.4%] md:mt-0 md:mr-0">
         <p data-grid-hole>FIG. 01 / DEVICE STUDY</p>
         <p data-grid-hole>MODEL: SLAB-E1-REV3 // 2026</p>
       </div>
@@ -562,7 +563,7 @@ export default function App() {
       {!reduced && <CalloutLayer anchors={anchors} layer={calloutLayer} />}
 
       {ready && (
-        <div className={reduced ? 'relative z-20 mx-auto w-full max-w-[48rem] px-[7%] md:absolute md:inset-x-0 md:bottom-6 md:px-0' : 'absolute inset-x-[7%] bottom-[calc(5rem+1svh)] z-20 mx-auto max-w-[48rem] md:bottom-[calc(7rem+1svh)]'}>
+        <div data-terminal-dock className={reduced ? 'relative z-20 mx-auto w-full max-w-[48rem] px-[7%] md:absolute md:inset-x-0 md:bottom-6 md:px-0' : 'absolute inset-x-[7%] bottom-[calc(5rem+1svh)] z-20 mx-auto max-w-[48rem] md:bottom-[calc(7rem+1svh)]'}>
           <TerminalDock key="terminal" model={terminal} fallback={!isLive} />
         </div>
       )}

@@ -18,6 +18,7 @@ function steppedMaterial([dark, middle, light]: [number, number, number], tint?:
 }
 
 export type Anchors = Record<'screen' | 'keys' | 'ports' | 'edge', [number, number]>
+export type Framing = Record<'poster' | 'terminal', [number, number, number, number]>
 
 const anchorPoints: Record<keyof Anchors, [number, number, number]> = {
   screen: [.008, .026, .008],
@@ -105,6 +106,8 @@ export async function createDeviceScene(
   const resources = new Set<{ dispose(): void }>()
   let disposed = false
   let pose = posterPose
+  let viewWidth = 0
+  let viewHeight = 0
   const dispose = () => {
     if (disposed) return
     disposed = true
@@ -190,6 +193,19 @@ export async function createDeviceScene(
       }
     }
 
+    const solid: Mesh[] = []
+    device.traverse(object => { if (object instanceof Mesh) solid.push(object) })
+    device.updateMatrixWorld(true)
+    const cloud: number[] = []
+    const vertex = new Vector3()
+    for (const mesh of solid) {
+      const position = mesh.geometry.getAttribute('position')
+      for (let i = 0; i < position.count; i++) {
+        vertex.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld)
+        cloud.push(vertex.x, vertex.y, vertex.z)
+      }
+    }
+
     const shadowMaterial = new MeshBasicNodeMaterial({ color: 0x5b584e, opacity: .3, transparent: true, depthWrite: false })
     const shadow = new Mesh(new BufferGeometry(), shadowMaterial)
     shadow.frustumCulled = false
@@ -230,7 +246,7 @@ export async function createDeviceScene(
     const backend = 'isWebGPUBackend' in renderer.backend ? 'WebGPU' : 'WebGL 2'
     return {
       backend,
-      present(base: Pose, progress: number, dragX: number, dragY: number, entry = 1) {
+      present(base: Pose, progress: number, dragX: number, dragY: number, entry = 1, targets?: Framing) {
         if (base !== pose) {
           shadow.position.set(0, 0, 0)
           shadow.scale.setScalar(1)
@@ -244,8 +260,39 @@ export async function createDeviceScene(
           MathUtils.degToRad(lerp(pose.roll, -2) + settle * 5),
         )
         device.position.y = .012 * Math.sin(progress * Math.PI) + .003 * progress + settle * .014
-        camera.zoom = lerp(pose.zoom, .98)
-        camera.updateProjectionMatrix()
+        if (targets && viewWidth && viewHeight) {
+          device.updateMatrixWorld(true)
+          const e = device.matrixWorld.elements
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+          for (let i = 0; i < cloud.length; i += 3) {
+            const x = cloud[i], y = cloud[i + 1], z = cloud[i + 2]
+            const wx = e[0] * x + e[4] * y + e[8] * z + e[12]
+            const wy = e[1] * x + e[5] * y + e[9] * z + e[13]
+            if (wx < minX) minX = wx
+            if (wx > maxX) maxX = wx
+            if (wy < minY) minY = wy
+            if (wy > maxY) maxY = wy
+          }
+          const [px, py, pw, ph] = targets.poster
+          const [tx, ty, tw, th] = targets.terminal
+          const rx = lerp(px, tx), ry = lerp(py, ty), rw = lerp(pw, tw), rh = lerp(ph, th)
+          const bw = Math.max(1e-6, maxX - minX)
+          const bh = Math.max(1e-6, maxY - minY)
+          const scale = Math.min(rw / bw, rh / bh) * MathUtils.lerp(pose.zoom, 1, progress)
+          const cx = (minX + maxX) / 2
+          const cy = (minY + maxY) / 2
+          camera.left = -viewWidth / (2 * scale)
+          camera.right = viewWidth / (2 * scale)
+          camera.top = viewHeight / (2 * scale)
+          camera.bottom = -viewHeight / (2 * scale)
+          camera.zoom = 1
+          camera.position.set(cx - (rx + rw / 2 - viewWidth / 2) / scale, cy + (ry + rh / 2 - viewHeight / 2) / scale, .65)
+          camera.updateProjectionMatrix()
+        } else {
+          camera.zoom = lerp(pose.zoom, .98)
+          camera.position.set(0, 0, .65)
+          camera.updateProjectionMatrix()
+        }
         shadow.position.set(.008 * progress, -.02 * progress, 0)
         shadow.scale.setScalar(1 - .32 * progress)
         shadowMaterial.opacity = (.3 - .2 * progress) * (1 - settle)
@@ -274,6 +321,8 @@ export async function createDeviceScene(
         }
       },
       resize(width: number, height: number) {
+        viewWidth = width
+        viewHeight = height
         const span = .228
         const halfWidth = span / 2
         const halfHeight = halfWidth * height / width

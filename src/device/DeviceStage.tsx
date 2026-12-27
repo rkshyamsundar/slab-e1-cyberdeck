@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { posterPose, type Pose } from './pose'
 import type { ScreenContent } from '../terminal'
-import type { Anchors } from './scene'
+import type { Anchors, Framing } from './scene'
 const controls = [
   { name: 'tilt', min: -65, max: 18, step: 1 },
   { name: 'yaw', min: -45, max: 55, step: 1 },
@@ -19,7 +19,7 @@ export type StageControls = {
 }
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
 
-export default function DeviceStage({ illustration, screen, ready, focusTerminal, api, reduced, onLive, onAnchors }: {
+export default function DeviceStage({ illustration, screen, ready, focusTerminal, api, reduced, onLive, onAnchors, posterRef }: {
   illustration: ReactNode
   screen: ScreenContent
   ready: boolean
@@ -28,6 +28,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
   reduced: boolean
   onLive: (live: boolean) => void
   onAnchors?: (anchors: Anchors) => void
+  posterRef: RefObject<HTMLDivElement | null>
 }) {
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -43,6 +44,8 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
   const wake = useRef<() => void>(() => {})
   const anchorsRef = useRef(onAnchors)
   anchorsRef.current = onAnchors
+  const reducedRef = useRef(reduced)
+  reducedRef.current = reduced
   const lastAnchors = useRef('')
   const [pose, setPose] = useState(posterPose)
   const [status, setStatus] = useState<'pending' | 'live' | 'fallback'>('pending')
@@ -155,11 +158,40 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
             offset.x = Math.abs(offset.x) < .08 ? 0 : offset.x * damping
             offset.y = Math.abs(offset.y) < .08 ? 0 : offset.y * damping
           }
-          view.present(poseRef.current, progress.current, offset.x, offset.y, entry.current)
+          const boxEl = posterRef.current
+          let targets: Framing | undefined
+          if (window.innerWidth >= 768 && boxEl) {
+            const bx = boxEl.offsetLeft, by = boxEl.offsetTop, bw = boxEl.offsetWidth, bh = boxEl.offsetHeight
+            const canvasRect = surface.getBoundingClientRect()
+            const section = wrapper.closest('section')
+            const navRect = section?.querySelector<HTMLElement>('[data-nav-row]')?.getBoundingClientRect()
+            const dockRect = section?.querySelector<HTMLElement>('[data-terminal-dock]')?.getBoundingClientRect()
+            const navBottom = navRect ? navRect.bottom - canvasRect.top : nextHeight * .18
+            const dockTop = dockRect ? dockRect.top - canvasRect.top : nextHeight - (112 + .01 * nextHeight) - 46
+            const poster: Framing['poster'] = [bx + .046 * bw, by + .02 * bh, .908 * bw, .915 * bh]
+            targets = {
+              poster,
+              terminal: reducedRef.current ? poster : [0, navBottom + 24, nextWidth, Math.max(1, dockTop - navBottom - 48)],
+            }
+          }
+          view.present(poseRef.current, progress.current, offset.x, offset.y, entry.current, targets)
           view.screen(latest.current)
           const movingKeys = view.render(at)
           if (anchorsRef.current) {
-            const next = view.anchors()
+            let next = view.anchors()
+            const boxRect = boxEl?.getBoundingClientRect()
+            const canvasRect = surface.getBoundingClientRect()
+            if (boxRect?.width && boxRect.height && canvasRect.width && canvasRect.height) {
+              const mapped = {} as Anchors
+              for (const id of Object.keys(next) as (keyof Anchors)[]) {
+                const [ax, ay] = next[id]
+                mapped[id] = [
+                  Math.round(((canvasRect.left + ax * canvasRect.width - boxRect.left) / boxRect.width) * 1000) / 1000,
+                  Math.round(((canvasRect.top + ay * canvasRect.height - boxRect.top) / boxRect.height) * 1000) / 1000,
+                ]
+              }
+              next = mapped
+            }
             const key = JSON.stringify(next)
             if (key !== lastAnchors.current) {
               lastAnchors.current = key
@@ -283,15 +315,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
 
   return (
     <>
-      <div ref={stage} className="relative aspect-[816/600]" data-device-status={status} data-device-backend={backend || undefined}>
-        {status !== 'live' && <div className="absolute inset-0">
-          {status === 'fallback' && !imageFailed ? (
-            <picture>
-              <source media="(max-width: 767px)" srcSet={`${base}images/fallback-mobile.webp`} />
-              <img className="size-full object-contain" src={`${base}images/fallback-desktop.webp`} onError={() => setImageFailed(true)} alt="SLAB E1 concept, rendered from the device model" />
-            </picture>
-          ) : illustration}
-        </div>}
+      <div ref={stage} className="relative md:absolute md:inset-0">
         <canvas
           ref={canvas}
           aria-hidden={status !== 'live'}
@@ -299,16 +323,26 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
           aria-label="SLAB E1 model with an e-paper display, keyboard, and side ports"
           className={`absolute inset-0 block size-full ${status !== 'live' ? 'invisible' : ''}`}
         />
-        {ready && <button type="button" aria-label="Focus the SLAB terminal" className="absolute inset-x-[10%] inset-y-[6%] touch-pan-y cursor-pointer focus-visible:outline-accent" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={() => { if (!pointer.current?.moved) dragEnd() }} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onClick={event => {
-          if (event.detail === 0 || !suppressClick.current) focusTerminal()
-          suppressClick.current = false
-        }} />}
-        {dev && <div className="pointer-events-none absolute top-0 right-0 grid gap-1 border border-ink bg-paper p-2 font-mono text-sm">
-          <strong>{backend || '3D pending'}</strong>
-          <output ref={stat} aria-live="off">{status !== 'live' ? 'No active render' : ''}</output>
-        </div>}
+        <div ref={posterRef} className="relative aspect-[816/600] md:absolute md:top-[18%] md:left-[46%] md:w-[min(48vw,98svh)]" data-device-status={status} data-device-backend={backend || undefined}>
+          {status !== 'live' && <div className="absolute inset-0">
+            {status === 'fallback' && !imageFailed ? (
+              <picture>
+                <source media="(max-width: 767px)" srcSet={`${base}images/fallback-mobile.webp`} />
+                <img className="size-full object-contain" src={`${base}images/fallback-desktop.webp`} onError={() => setImageFailed(true)} alt="SLAB E1 concept, rendered from the device model" />
+              </picture>
+            ) : illustration}
+          </div>}
+          {ready && <button type="button" aria-label="Focus the SLAB terminal" className="absolute inset-x-[10%] inset-y-[6%] touch-pan-y cursor-pointer focus-visible:outline-accent" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={() => { if (!pointer.current?.moved) dragEnd() }} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onClick={event => {
+            if (event.detail === 0 || !suppressClick.current) focusTerminal()
+            suppressClick.current = false
+          }} />}
+          {dev && <div className="pointer-events-none absolute top-0 right-0 grid gap-1 border border-ink bg-paper p-2 font-mono text-sm">
+            <strong>{backend || '3D pending'}</strong>
+            <output ref={stat} aria-live="off">{status !== 'live' ? 'No active render' : ''}</output>
+          </div>}
+        </div>
       </div>
-      {ready && <button type="button" aria-label="Toggle developer statistics" aria-pressed={dev} onClick={() => { setDev(!dev); wake.current() }} className="absolute top-0 left-0 z-10 min-h-11 min-w-11 border border-ink px-2 font-mono text-sm hover:bg-ink hover:text-paper">DEV</button>}
+      {ready && <button type="button" aria-label="Toggle developer statistics" aria-pressed={dev} onClick={() => { setDev(!dev); wake.current() }} className="absolute bottom-0 left-0 z-10 min-h-11 min-w-11 border border-ink px-2 font-mono text-sm hover:bg-ink hover:text-paper md:bottom-[3.4%] md:left-[var(--hero-x)]">DEV</button>}
       {showPose && (
         <fieldset className="mt-3 border border-ink px-3 pb-3 font-mono text-sm">
           <legend className="px-1 uppercase">Poster pose</legend>
