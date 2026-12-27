@@ -45,9 +45,9 @@ export default function Editorial() {
               <tbody>
                 {specs.map(([label, value]) => (
                   <Fragment key={label}>
-                    <tr data-spec-row>
-                      <th scope="row" className="w-[41%] py-4 pr-2 font-mono text-sm font-normal uppercase text-muted">{label}</th>
-                      <td className="py-4 text-base font-medium md:text-lg">{value}</td>
+                    <tr data-spec-row className="group hover:bg-accent">
+                      <th scope="row" className="w-[41%] py-4 pr-2 font-mono text-sm font-normal uppercase text-muted group-hover:text-ink">{label}</th>
+                      <td className="py-4 text-base font-medium md:text-lg group-hover:text-ink">{value}</td>
                     </tr>
                     <tr aria-hidden="true" className="h-px">
                       <td colSpan={2} className="p-0"><div data-spec-rule className="h-px origin-left bg-ink/35" /></td>
@@ -61,14 +61,14 @@ export default function Editorial() {
       </section>
 
       <footer id="waitlist" aria-labelledby="waitlist-title" className="border-t border-ink px-[7%] pt-9 pb-6 md:px-[5.1%] md:pt-12">
-        <div className={rail}><p>04 / Waitlist demo</p><a className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href="#poster">Back to top ↑</a></div>
+        <div className={rail}><p>04 / Waitlist demo</p><a className="inline-flex min-h-11 items-center underline-offset-4 decoration-accent hover:underline" href="#poster">Back to top ↑</a></div>
         <div className="grid gap-6 py-12 md:grid-cols-2 md:py-16">
           <h2 id="waitlist-title" className="font-display text-[clamp(2.3rem,4.4vw,4.5rem)] leading-none uppercase">Try the waitlist</h2>
           <form onSubmit={submit} className="min-w-0">
             <label htmlFor="waitlist-email" className="mb-2 block font-mono text-sm uppercase">Email address</label>
             <div className="flex flex-wrap gap-2">
               <input autoComplete="email" required id="waitlist-email" type="email" aria-describedby="waitlist-note" value={email} onChange={event => { setEmail(event.currentTarget.value); setSubmitted(false) }} placeholder="you@example.com" className="min-h-12 min-w-0 flex-1 border border-ink bg-paper px-3 text-base placeholder:text-muted" />
-              <button type="submit" className="min-h-12 border border-ink bg-ink px-4 font-mono text-sm uppercase text-paper hover:bg-paper hover:text-ink">Join demo →</button>
+              <button type="submit" className="min-h-12 border border-ink bg-accent px-4 font-mono text-sm uppercase text-ink shadow-[4px_4px_0_#111111] transition-[translate,box-shadow] hover:translate-0.5 hover:shadow-[2px_2px_0_#111111]">Join demo →</button>
             </div>
             <p id="waitlist-note" className="mt-3 text-sm text-muted">Demo only. Your email is not sent or stored.</p>
             <p role="status" className="mt-2 min-h-6 text-sm font-medium">{submitted ? 'Demo complete. Nothing was sent or saved.' : ''}</p>

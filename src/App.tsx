@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -7,6 +7,7 @@ import DeviceStage, { type StageControls } from './device/DeviceStage'
 import TerminalDock, { useTerminal } from './TerminalDock'
 import Editorial from './Editorial'
 import type { ScreenContent } from './terminal'
+import type { Anchors } from './device/scene'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -36,7 +37,15 @@ const keyboard = [
   [1.15, 1.15, 1.15, 5.45, 1.15, 1.15, 1.15, 1.15],
 ]
 
-const maskSlots = 6
+const maskSlots = 12
+
+const navLinks = [
+  { label: '[SPECS]', href: '#specifications' },
+  { label: '[TERMINAL]', terminal: true },
+  { label: '[WAITLIST]', href: '#waitlist' },
+]
+const posterSpecs = ['DISPLAY: 5.7" E-INK', 'BATTERY: 30 DAYS', 'OS: LINUX / TTY', 'WEIGHT: 420G // CNC ALUM']
+const navLink = 'relative uppercase underline-offset-[6px] decoration-accent after:absolute after:-inset-x-2 after:-inset-y-3 hover:underline'
 
 function PosterGrid({ ready }: { ready: boolean }) {
   const mobileSvg = useRef<SVGSVGElement>(null)
@@ -75,7 +84,12 @@ function PosterGrid({ ready }: { ready: boolean }) {
     update()
     window.addEventListener('resize', update)
     window.addEventListener('scroll', update, { passive: true })
+    const hero = document.getElementById('poster')
+    const observer = new ResizeObserver(update)
+    if (hero) observer.observe(hero)
+    document.fonts?.ready.then(update)
     return () => {
+      observer.disconnect()
       window.removeEventListener('resize', update)
       window.removeEventListener('scroll', update)
     }
@@ -180,12 +194,72 @@ function DeviceIllustration() {
   )
 }
 
-function RegistrationMark() {
+function RegistrationMark({ className }: { className?: string }) {
   return (
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" className={className}>
       <path d="M10 1v18M1 10h18" />
       <circle cx="10" cy="10" r="4" />
     </svg>
+  )
+}
+
+const fallbackAnchors: Anchors = { screen: [.467, .307], keys: [.576, .577], ports: [.149, .528], edge: [.692, .734] }
+
+const callouts = [
+  { id: 'screen', lines: ['5.7" HIGH-REFLECTANCE', 'E-INK DISPLAY'], className: 'right-[5.1%] top-[21.5%] text-right', start: 'left' },
+  { id: 'keys', lines: ['COMPACT KEYBOARD', 'STAGGERED LAYOUT'], className: 'left-[47%] top-[27.5%]', start: 'right' },
+  { id: 'ports', lines: ['USB-C //', 'HARDWARE KILL SWITCH'], className: 'left-[46.3%] top-[80%]', start: 'topRight' },
+  { id: 'edge', lines: ['CNC ALUMINUM SHELL //', 'INDUSTRIAL GRIP'], className: 'right-[5.1%] top-[81.5%] text-right', start: 'topLeft' },
+] as const
+
+function CalloutLayer({ anchors, layer }: { anchors: Anchors; layer: RefObject<HTMLDivElement | null> }) {
+  const [points, setPoints] = useState<Record<string, number[]>>({})
+  useLayoutEffect(() => {
+    const root = layer.current
+    if (!root) return
+    const measure = () => {
+      const heroRect = root.getBoundingClientRect()
+      const stageRect = root.parentElement?.querySelector<HTMLElement>('[data-device-status]')?.getBoundingClientRect()
+      if (!heroRect.width || !heroRect.height || !stageRect) return
+      const next: Record<string, number[]> = {}
+      for (const callout of callouts) {
+        const box = root.querySelector<HTMLElement>(`[data-callout="${callout.id}"]`)?.getBoundingClientRect()
+        if (!box) continue
+        const l = (box.left - heroRect.left) / heroRect.width * 100
+        const r = (box.right - heroRect.left) / heroRect.width * 100
+        const t = (box.top - heroRect.top) / heroRect.height * 100
+        const b = (box.bottom - heroRect.top) / heroRect.height * 100
+        const sx = callout.start === 'left' || callout.start === 'topLeft' ? l : r
+        const sy = callout.start === 'left' || callout.start === 'right' ? (t + b) / 2 : t
+        const [ax, ay] = anchors[callout.id]
+        const px = (stageRect.left - heroRect.left + ax * stageRect.width) / heroRect.width * 100
+        const py = (stageRect.top - heroRect.top + ay * stageRect.height) / heroRect.height * 100
+        const horizontal = callout.start === 'left' || callout.start === 'right'
+        next[callout.id] = [sx, sy, horizontal ? px : sx, horizontal ? sy : py, px, py]
+      }
+      setPoints(next)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (root.parentElement) observer.observe(root.parentElement)
+    return () => observer.disconnect()
+  }, [anchors, layer])
+  return (
+    <div ref={layer} className="pointer-events-none absolute inset-0 z-30 hidden md:block">
+      <svg aria-hidden="true" className="absolute inset-0 size-full text-ink" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+        {callouts.map(callout => points[callout.id] && (
+          <polyline key={callout.id} points={points[callout.id].join(' ')} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+      {callouts.map(callout => (
+        <p key={callout.id} data-callout={callout.id} className={`absolute font-mono text-xs leading-[1.5] tracking-[.04em] whitespace-nowrap uppercase ${callout.className}`}>
+          {callout.lines.map(line => <span key={line} className="block">{line}</span>)}
+        </p>
+      ))}
+      {callouts.map(callout => points[callout.id] && (
+        <span key={callout.id} aria-hidden="true" className="absolute size-[7px] -translate-x-1/2 -translate-y-1/2 bg-accent" style={{ left: `${points[callout.id][4]}%`, top: `${points[callout.id][5]}%` }} />
+      ))}
+    </div>
   )
 }
 
@@ -194,6 +268,7 @@ export default function App() {
   const hero = useRef<HTMLElement>(null)
   const copy = useRef<HTMLDivElement>(null)
   const figure = useRef<HTMLElement>(null)
+  const calloutLayer = useRef<HTMLDivElement>(null)
   const stage = useRef<StageControls | null>(null)
   const trigger = useRef<ScrollTrigger | null>(null)
   const lenisRef = useRef<Lenis | null>(null)
@@ -202,6 +277,7 @@ export default function App() {
   const [introDone, setIntroDone] = useState(() => reduced || tuning)
   const [mode, setMode] = useState<ScreenContent['mode']>(() => reduced && !tuning ? 'terminal' : 'blank')
   const [isLive, setLive] = useState(false)
+  const [anchors, setAnchors] = useState<Anchors>(fallbackAnchors)
   const ready = mode === 'terminal'
   const terminal = useTerminal(ready, stage)
   const screen = useMemo<ScreenContent>(() => ({ mode, terminal: terminal.terminal, draft: terminal.draft }), [mode, terminal.terminal, terminal.draft])
@@ -301,9 +377,12 @@ export default function App() {
       timeline
         .to({}, { duration: 1 }, 0)
         .to(copy.current, { x: () => window.innerWidth >= 768 ? -64 : 0, y: () => window.innerWidth < 768 ? -27 : 0, autoAlpha: 0, ease: 'power2.out', duration: .36 }, .22)
+        .to(calloutLayer.current, { autoAlpha: 0, ease: 'power2.out', duration: .2 }, .2)
         .to(figure.current, {
-          xPercent: () => window.innerWidth >= 768 ? -39.3 : 0,
-          y: () => window.innerWidth < 768 ? -Math.min(86, (figure.current?.offsetHeight ?? 300) * .26) : -19,
+          xPercent: () => window.innerWidth >= 768 ? -41.7 : 0,
+          yPercent: () => window.innerWidth >= 768 ? -11 : 0,
+          y: () => window.innerWidth < 768 ? -Math.min(86, (figure.current?.offsetHeight ?? 300) * .26) : 0,
+          scale: () => window.innerWidth >= 768 ? 1.15 : 1,
           ease: 'sine.inOut', duration: .45,
         }, .20)
       trigger.current = ScrollTrigger.create({
@@ -409,7 +488,7 @@ export default function App() {
     <main ref={scope} data-intro={introDone ? 'done' : 'pending'} className="isolate">
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="h-px w-full bg-ink/15" />
-        <div data-scroll-progress className="-mt-px h-px w-full origin-left bg-ink" style={{ transform: 'scaleX(0)' }} />
+        <div data-scroll-progress className="-mt-px h-px w-full origin-left bg-accent" style={{ transform: 'scaleX(0)' }} />
         <div className="flex justify-between px-[7%] pt-1 font-mono text-[10px] uppercase tracking-[.08em] text-muted md:px-[5.1%]">
           {['01', '02', '03', '04'].map((num, index) => (
             <span key={num} data-progress-num={index} className="opacity-90">{num}</span>
@@ -419,51 +498,74 @@ export default function App() {
           <span>SLAB // E1</span>
         </div>
       </div>
-      <section id="poster" ref={hero} aria-labelledby="poster-title" className={`relative isolate flex min-h-svh flex-col justify-between px-[7%] py-7 md:px-[5.1%] md:py-[5.5svh] ${reduced || tuning ? 'gap-4' : ''}`}>
+      <section id="poster" ref={hero} aria-labelledby="poster-title" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-paper pb-7 md:block md:h-svh md:min-h-0 md:pb-0">
       <PosterGrid ready={ready} />
-      <header className="relative flex min-h-12 items-center justify-between gap-3 border-y border-ink font-mono text-sm uppercase tracking-[.07em]">
-        <p className="flex items-center gap-3"><RegistrationMark /> SLAB / E1</p>
-        <p className="text-right">Concept hardware</p>
-      </header>
 
-      <div className="relative grid min-w-0 flex-1 content-center gap-7 py-9 md:grid-cols-[44%_56%] md:items-center md:gap-0 md:py-5">
-        <div ref={copy} data-grid-hole className="relative z-10 w-fit pt-[19px] pr-[14px] md:py-5">
-          <p data-copy-line className="mb-5 flex items-center gap-2.5 font-mono text-sm uppercase tracking-[.07em] md:mb-7">
-            <span aria-hidden="true" className="inline-block size-2 bg-ink" />
-            Pocket e-ink computer
-          </p>
-          <h1 data-copy-line id="poster-title" className="whitespace-nowrap font-display text-[clamp(2.5rem,17.2vw,8.5rem)] leading-[.96] tracking-[-.034em] md:text-[clamp(3.25rem,8.3vw,12rem)]">SLAB // E1</h1>
-          <p data-copy-line className="mt-5 max-w-[29ch] text-[clamp(1rem,1.6vw,1.45rem)] leading-[1.28] font-medium md:mt-7 md:max-w-none md:pr-3 lg:whitespace-nowrap">
-            A quiet computer for developers who hate notifications.
-          </p>
-          <a href="#waitlist" className="mt-4 inline-flex items-center rounded-[0px] bg-[#FF4F00] text-black font-medium px-4 py-2 shadow-[4px_4px_0_#111111] hover:bg-[#FF6E00] transition-colors">
-            JOIN WAITLIST // DEMO
-          </a>
-        </div>
-
-        <figure ref={figure} className="relative z-10 min-w-0 md:-ml-[3%] md:-mr-[1%]">
-          <DeviceStage illustration={<DeviceIllustration />} screen={screen} ready={ready} focusTerminal={terminal.focus} api={stage} reduced={reduced} onLive={setLive} />
-          <figcaption className="mt-3 flex items-center justify-end gap-2.5 text-right font-mono text-sm uppercase text-muted md:mt-1">
-            <span aria-hidden="true" className="h-px w-6 bg-muted" />
-            <span data-grid-hole>Fig. 01 / {ready ? 'Terminal' : 'Device study'}</span>
-          </figcaption>
-        </figure>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 hidden md:block">
+        <RegistrationMark className="absolute top-[2.2%] left-[2%]" />
+        <RegistrationMark className="absolute top-[2.2%] right-[2%]" />
+        <RegistrationMark className="absolute bottom-[2.4%] left-[2%]" />
+        <RegistrationMark className="absolute right-[2%] bottom-[2.4%]" />
       </div>
 
+      <header className="relative z-20 mx-[7%] flex h-12 shrink-0 items-center justify-between gap-3 border-y border-ink font-mono text-[11px] uppercase tracking-[.07em] md:absolute md:top-[6%] md:right-[5.1%] md:left-[5.1%] md:mx-0 md:h-[6%] md:text-sm">
+        <p data-grid-hole>SLAB / E1</p>
+        <p data-grid-hole className="text-right">CONCEPT HARDWARE</p>
+      </header>
+
+      <div className="relative z-20 mt-4 flex items-center justify-end px-[7%] md:absolute md:top-[15%] md:right-[5.1%] md:left-[5.1%] md:mt-0 md:justify-between md:px-0">
+        <nav aria-label="Poster sections" className="hidden items-center gap-5 font-mono text-sm tracking-[.07em] md:flex">
+          {navLinks.map(link => link.terminal ? (
+            <button key={link.label} type="button" data-grid-hole onClick={scrollToBoot} className={`${navLink} cursor-pointer`}>{link.label}</button>
+          ) : (
+            <a key={link.label} data-grid-hole href={link.href} className={navLink}>{link.label}</a>
+          ))}
+        </nav>
+        <p className="flex items-center gap-2 font-mono text-[11px] tracking-[.07em] uppercase md:text-sm">
+          <span aria-hidden="true" className="inline-block size-2 shrink-0 bg-accent" />
+          <span data-grid-hole>STATUS: IN DEVELOPMENT // CONCEPT</span>
+        </p>
+      </div>
+
+      <div ref={copy} className="pointer-events-none relative z-10 flex flex-col items-start px-[7%] pt-5 md:absolute md:inset-0 md:block md:p-0">
+        <p data-copy-line className="relative flex items-center gap-2.5 font-mono text-xs uppercase tracking-[.07em] md:absolute md:top-[42%] md:left-[5.1%] md:text-sm">
+          <span aria-hidden="true" className="inline-block size-2 shrink-0 bg-ink" />
+          <span data-grid-hole>POCKET E-INK COMPUTER</span>
+        </p>
+        <h1 data-copy-line id="poster-title" data-grid-hole className="relative mt-3 font-display text-[clamp(2.9rem,16.4vw,5rem)] leading-[.95] tracking-[-.03em] whitespace-nowrap md:absolute md:top-[48.2%] md:left-[5.1%] md:mt-0 md:text-[clamp(3rem,min(8.55vw,15.6svh),11rem)] md:leading-[1]">
+          SLAB // E1
+        </h1>
+        <p data-copy-line data-grid-hole className="relative mt-4 max-w-[30ch] text-[clamp(1.05rem,4.4vw,1.3rem)] leading-[1.3] font-medium md:absolute md:top-[69%] md:left-[5.1%] md:mt-0 md:max-w-[29ch] md:text-[clamp(1.05rem,1.35vw,1.35rem)]">
+          A quiet computer for developers who hate notifications.
+        </p>
+        <div className="pointer-events-auto relative mt-6 flex flex-wrap items-center gap-x-[14px] gap-y-4 md:absolute md:top-[77%] md:left-[5.1%] md:mt-0 md:flex-nowrap">
+          <a href="#waitlist" className="inline-flex h-14 w-[260px] shrink-0 items-center justify-center bg-accent font-mono text-sm font-medium tracking-[.06em] text-ink uppercase shadow-[4px_4px_0_#111111] transition-[translate,box-shadow] hover:translate-0.5 hover:shadow-[2px_2px_0_#111111] md:w-[min(260px,18.5vw)]">
+            JOIN WAITLIST // DEMO
+          </a>
+          <div role="group" aria-label="Key specifications" className="w-[270px] border border-ink bg-paper font-mono text-xs leading-none tracking-[.02em] uppercase md:w-[min(270px,19.2vw)]">
+            {posterSpecs.map((row, index) => (
+              <p key={row} className={`flex h-[22px] items-center px-3 ${index < posterSpecs.length - 1 ? 'border-b border-ink' : ''}`}>{row}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <figure ref={figure} className="relative z-10 mx-[7%] mt-5 md:absolute md:top-[18%] md:left-[46%] md:mx-0 md:mt-0 md:w-[min(48vw,98svh)]">
+        <DeviceStage illustration={<DeviceIllustration />} screen={screen} ready={ready} focusTerminal={terminal.focus} api={stage} reduced={reduced} onLive={setLive} onAnchors={setAnchors} />
+      </figure>
+
+      <div className="relative z-10 mt-3 mr-[7%] self-end text-right font-mono text-xs leading-[1.5] tracking-[.04em] text-muted uppercase md:absolute md:right-[5.1%] md:bottom-[3.4%] md:mt-0 md:mr-0">
+        <p data-grid-hole>FIG. 01 / DEVICE STUDY</p>
+        <p data-grid-hole>MODEL: SLAB-E1-REV3 // 2026</p>
+      </div>
+
+      {!reduced && <CalloutLayer anchors={anchors} layer={calloutLayer} />}
+
       {ready && (
-        <div className={reduced ? 'relative z-20 mx-auto w-full max-w-[48rem]' : 'absolute inset-x-[7%] bottom-[calc(5rem+1svh)] z-20 mx-auto max-w-[48rem] md:bottom-[calc(6rem+1svh)]'}>
+        <div className={reduced ? 'relative z-20 mx-auto w-full max-w-[48rem] px-[7%] md:absolute md:inset-x-0 md:bottom-6 md:px-0' : 'absolute inset-x-[7%] bottom-[calc(5rem+1svh)] z-20 mx-auto max-w-[48rem] md:bottom-[calc(7rem+1svh)]'}>
           <TerminalDock key="terminal" model={terminal} fallback={!isLive} />
         </div>
       )}
-
-      <div className="relative flex min-h-12 items-center justify-between gap-3 border-y border-ink font-mono text-sm uppercase tracking-[.04em]">
-        <p>01 / {ready ? 'Terminal' : 'Poster'}</p>
-        {!ready && !tuning && !reduced ? (
-          <button type="button" data-grid-hole onClick={scrollToBoot} className="min-h-11 px-1 text-right uppercase underline-offset-4 hover:underline">Scroll to boot ↓</button>
-        ) : (
-          <a data-grid-hole className="inline-flex min-h-11 items-center px-1 text-right uppercase underline-offset-4 hover:underline" href="#manifesto">Manifesto ↓</a>
-        )}
-      </div>
       </section>
       <Editorial />
     </main>

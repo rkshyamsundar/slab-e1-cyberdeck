@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { posterPose, type Pose } from './pose'
 import type { ScreenContent } from '../terminal'
+import type { Anchors } from './scene'
 const controls = [
   { name: 'tilt', min: -65, max: 18, step: 1 },
   { name: 'yaw', min: -45, max: 55, step: 1 },
@@ -18,7 +19,7 @@ export type StageControls = {
 }
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value))
 
-export default function DeviceStage({ illustration, screen, ready, focusTerminal, api, reduced, onLive }: {
+export default function DeviceStage({ illustration, screen, ready, focusTerminal, api, reduced, onLive, onAnchors }: {
   illustration: ReactNode
   screen: ScreenContent
   ready: boolean
@@ -26,6 +27,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
   api: RefObject<StageControls | null>
   reduced: boolean
   onLive: (live: boolean) => void
+  onAnchors?: (anchors: Anchors) => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -39,6 +41,9 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
   const pointer = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null)
   const suppressClick = useRef(false)
   const wake = useRef<() => void>(() => {})
+  const anchorsRef = useRef(onAnchors)
+  anchorsRef.current = onAnchors
+  const lastAnchors = useRef('')
   const [pose, setPose] = useState(posterPose)
   const [status, setStatus] = useState<'pending' | 'live' | 'fallback'>('pending')
   const [backend, setBackend] = useState('')
@@ -153,6 +158,14 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
           view.present(poseRef.current, progress.current, offset.x, offset.y, entry.current)
           view.screen(latest.current)
           const movingKeys = view.render(at)
+          if (anchorsRef.current) {
+            const next = view.anchors()
+            const key = JSON.stringify(next)
+            if (key !== lastAnchors.current) {
+              lastAnchors.current = key
+              anchorsRef.current(next)
+            }
+          }
           if (stat.current && (at - lastMetrics > 140 || !stat.current.textContent)) {
             const { draws, triangles } = view.info()
             const fps = lastFrame && at - lastFrame < 150 ? Math.round(1000 / Math.max(1, at - lastFrame)) : 0
@@ -286,7 +299,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
           aria-label="SLAB E1 model with an e-paper display, keyboard, and side ports"
           className={`absolute inset-0 block size-full ${status !== 'live' ? 'invisible' : ''}`}
         />
-        {ready && <button type="button" aria-label="Focus the SLAB terminal" className="absolute inset-x-[10%] inset-y-[6%] touch-pan-y cursor-pointer focus-visible:outline-ink" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={() => { if (!pointer.current?.moved) dragEnd() }} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onClick={event => {
+        {ready && <button type="button" aria-label="Focus the SLAB terminal" className="absolute inset-x-[10%] inset-y-[6%] touch-pan-y cursor-pointer focus-visible:outline-accent" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={() => { if (!pointer.current?.moved) dragEnd() }} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onClick={event => {
           if (event.detail === 0 || !suppressClick.current) focusTerminal()
           suppressClick.current = false
         }} />}

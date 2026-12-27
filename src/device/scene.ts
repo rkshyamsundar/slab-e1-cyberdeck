@@ -17,6 +17,15 @@ function steppedMaterial([dark, middle, light]: [number, number, number], tint?:
   return material
 }
 
+export type Anchors = Record<'screen' | 'keys' | 'ports' | 'edge', [number, number]>
+
+const anchorPoints: Record<keyof Anchors, [number, number, number]> = {
+  screen: [.008, .026, .008],
+  keys: [-.02, -.042, .013],
+  ports: [-.081, .03, 0],
+  edge: [.05, -.071, .007],
+}
+
 function createScreen() {
   const surface = document.createElement('canvas')
   surface.width = 1048
@@ -303,6 +312,16 @@ export async function createDeviceScene(
       },
       info() {
         return { draws: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles }
+      },
+      anchors() {
+        const point = new Vector3()
+        const out = {} as Anchors
+        for (const id in anchorPoints) {
+          const [x, y, z] = anchorPoints[id as keyof Anchors]
+          point.set(x, y, z).applyMatrix4(device.matrixWorld).project(camera)
+          out[id as keyof Anchors] = [Math.round((point.x + 1) * 500) / 1000, Math.round((1 - point.y) * 500) / 1000]
+        }
+        return out
       },
       dispose() {
         signal.removeEventListener('abort', dispose)

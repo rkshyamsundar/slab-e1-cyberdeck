@@ -141,7 +141,7 @@ export default function TerminalDock({ model, fallback }: { model: ReturnType<ty
         {expanded && <span aria-hidden="true" className="font-mono font-medium">$</span>}
         <input ref={input} value={draft} onChange={event => change(event.currentTarget.value, event.nativeEvent)} onKeyDown={key} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
           aria-label="Terminal command" autoCapitalize="off" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" maxLength={160}
-          className={expanded ? 'min-h-11 min-w-0 flex-1 font-mono text-base' : 'pointer-events-none absolute bottom-0 left-0 h-11 w-28 text-base opacity-0'} />
+          className={expanded ? 'min-h-11 min-w-0 flex-1 font-mono text-base caret-accent' : 'pointer-events-none absolute bottom-0 left-0 h-11 w-28 text-base opacity-0'} />
         {expanded && <button className="min-h-11 shrink-0 px-1 font-mono text-sm uppercase underline hover:no-underline">Run ↵</button>}
       </form>
       <div className="flex flex-wrap items-center gap-px bg-ink font-mono text-sm">
