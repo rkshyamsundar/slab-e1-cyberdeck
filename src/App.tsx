@@ -6,8 +6,10 @@ import Lenis from 'lenis'
 import DeviceStage, { type StageControls } from './device/DeviceStage'
 import TerminalDock, { useTerminal } from './TerminalDock'
 import Editorial from './Editorial'
+import Stamp from './Stamp'
 import type { ScreenContent } from './terminal'
 import type { Anchors } from './device/scene'
+import { callouts as specCallouts, heroSpecs } from './specs'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 ScrollTrigger.config({ ignoreMobileResize: true })
@@ -39,12 +41,13 @@ const keyboard = [
 
 const maskSlots = 12
 
+const railSections = ['01 HERO', '02 MANIFESTO', '03 HARDWARE', '04 WAITLIST']
+const sectionIds = ['poster', 'manifesto', 'specifications', 'waitlist']
 const navLinks = [
   { label: '[SPECS]', href: '#specifications' },
   { label: '[TERMINAL]', terminal: true },
   { label: '[WAITLIST]', href: '#waitlist' },
 ]
-const posterSpecs = ['DISPLAY: 5.7" E-INK', 'BATTERY: 30 DAYS', 'OS: LINUX / TTY', 'WEIGHT: 420G // CNC ALUM']
 const navLink = 'relative uppercase underline-offset-[6px] decoration-accent after:absolute after:-inset-x-2 after:-inset-y-3 hover:underline'
 
 function PosterGrid({ ready }: { ready: boolean }) {
@@ -206,10 +209,10 @@ function RegistrationMark({ className }: { className?: string }) {
 const fallbackAnchors: Anchors = { screen: [.467, .307], keys: [.576, .577], ports: [.149, .528], edge: [.692, .734] }
 
 const callouts = [
-  { id: 'screen', lines: ['5.7" HIGH-REFLECTANCE', 'E-INK DISPLAY'], className: 'right-[5.1%] top-[21.5%] text-right', start: 'left' },
-  { id: 'keys', lines: ['COMPACT KEYBOARD', 'STAGGERED LAYOUT'], className: 'left-[47%] top-[27.5%]', start: 'right' },
-  { id: 'ports', lines: ['USB-C //', 'HARDWARE KILL SWITCH'], className: 'left-[46.3%] top-[80%]', start: 'topRight' },
-  { id: 'edge', lines: ['CNC ALUMINUM SHELL //', 'INDUSTRIAL GRIP'], className: 'right-[5.1%] top-[81.5%] text-right', start: 'topLeft' },
+  { id: 'screen', lines: specCallouts.screen, className: 'right-[5.1%] top-[21.5%] text-right', start: 'left' },
+  { id: 'keys', lines: specCallouts.keys, className: 'left-[47%] top-[27.5%]', start: 'right' },
+  { id: 'ports', lines: specCallouts.ports, className: 'left-[46.3%] top-[80%]', start: 'topRight' },
+  { id: 'edge', lines: specCallouts.edge, className: 'right-[5.1%] top-[81.5%] text-right', start: 'topLeft' },
 ] as const
 
 function CalloutLayer({ anchors, layer }: { anchors: Anchors; layer: RefObject<HTMLDivElement | null> }) {
@@ -284,6 +287,34 @@ export default function App() {
   const screen = useMemo<ScreenContent>(() => ({ mode, terminal: terminal.terminal, draft: terminal.draft }), [mode, terminal.terminal, terminal.draft])
   const soundClick = useRef(terminal.soundClick)
   soundClick.current = terminal.soundClick
+
+  useEffect(() => {
+    const root = scope.current
+    if (!root) return
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      const bar = root.querySelector<HTMLElement>('[data-scroll-progress]')
+      if (bar) bar.style.transform = `scaleX(${progress})`
+      const percent = root.querySelector<HTMLElement>('[data-scroll-percent]')
+      if (percent) percent.textContent = String(Math.round(progress * 100)).padStart(2, '0')
+      const y = window.scrollY + window.innerHeight * .5
+      let active = 0
+      sectionIds.forEach((id, index) => {
+        const el = document.getElementById(id)
+        if (el && el.offsetTop <= y) active = index
+      })
+      root.querySelectorAll<HTMLElement>('[data-progress-num]').forEach((el, index) => { el.style.opacity = index === active ? '1' : '.55' })
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    document.fonts?.ready.then(update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
 
   useEffect(() => {
     if (reduced) return
@@ -383,7 +414,7 @@ export default function App() {
       timeline
         .to({}, { duration: 1 }, 0)
         .to(copy.current, { x: () => window.innerWidth >= 768 ? -64 : 0, y: () => window.innerWidth < 768 ? -27 : 0, autoAlpha: 0, ease: 'power2.out', duration: .36 }, .22)
-        .to(calloutLayer.current, { autoAlpha: 0, ease: 'power2.out', duration: .2 }, .2)
+        .to(calloutLayer.current, { autoAlpha: 0, ease: 'power1.out', duration: .06 }, 0)
       trigger.current = ScrollTrigger.create({
         animation: timeline,
         trigger: hero.current,
@@ -400,17 +431,23 @@ export default function App() {
           place(lift)
           stage.current?.lift(lift)
           if (self.progress < .68) {
-            window.clearTimeout(flashTimer)
+            window.clearInterval(flashTimer)
             flashTimer = 0
             if (self.progress < .61) flashDone = false
             change('blank')
           } else if (!flashDone && self.direction > 0) {
             flashDone = true
+            let step = 0
             change('refresh')
-            flashTimer = window.setTimeout(() => {
-              flashTimer = 0
-              if (currentProgress >= .68) change('terminal')
-            }, 105)
+            flashTimer = window.setInterval(() => {
+              step += 1
+              if (step < 4 && currentProgress >= .68) change(step % 2 ? 'blank' : 'refresh')
+              else {
+                window.clearInterval(flashTimer)
+                flashTimer = 0
+                if (currentProgress >= .68) change('terminal')
+              }
+            }, 30)
           } else if (!flashTimer) change('terminal')
         },
       })
@@ -440,24 +477,6 @@ export default function App() {
         scrollTrigger: { trigger: '#waitlist', start: 'top 78%', once: true },
       })
 
-      const progressNums = gsap.utils.toArray<HTMLElement>('[data-progress-num]', scope.current)
-      const sectionIds = ['poster', 'manifesto', 'specifications', 'waitlist']
-      gsap.to('[data-scroll-progress]', {
-        scaleX: 1, ease: 'none',
-        scrollTrigger: {
-          trigger: scope.current, start: 'top top', end: 'bottom bottom', scrub: true,
-          onUpdate() {
-            const y = window.scrollY + window.innerHeight * .5
-            let active = 0
-            sectionIds.forEach((id, index) => {
-              const el = document.getElementById(id)
-              if (el && el.offsetTop <= y) active = index
-            })
-            progressNums.forEach((el, index) => { el.style.opacity = index === active ? '1' : '.4' })
-          },
-        },
-      })
-
       return () => {
         window.removeEventListener('wheel', onEarly)
         window.removeEventListener('touchstart', onEarly)
@@ -467,7 +486,7 @@ export default function App() {
         gsap.set(gridLines, { clearProps: 'strokeDasharray,strokeDashoffset' })
         gsap.set(copyLines, { clearProps: 'clipPath' })
         gsap.set([poster.current, figure.current].filter(Boolean), { clearProps: 'transform' })
-        window.clearTimeout(flashTimer)
+        window.clearInterval(flashTimer)
         trigger.current = null
         lenisRef.current = null
         gsap.ticker.remove(tick)
@@ -479,7 +498,10 @@ export default function App() {
 
   function scrollToBoot() {
     const marker = trigger.current
-    if (!marker) return
+    if (!marker) {
+      document.querySelector('[data-terminal-dock]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
     const target = marker.start + (marker.end - marker.start) * .82
     if (lenisRef.current) lenisRef.current.scrollTo(target, { duration: 1.35 })
     else window.scrollTo({ top: target, behavior: 'smooth' })
@@ -487,19 +509,22 @@ export default function App() {
 
   return (
     <main ref={scope} data-intro={introDone ? 'done' : 'pending'} className="isolate [--hero-x:7%] md:[--hero-x:5.1%]">
+      <div aria-hidden="true" className="paper-grain pointer-events-none fixed inset-0 z-[60] opacity-[.02]" />
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="h-px w-full bg-ink/15" />
         <div data-scroll-progress className="-mt-px h-px w-full origin-left bg-accent" style={{ transform: 'scaleX(0)' }} />
-        <div className="flex justify-between px-[7%] pt-1 font-mono text-[10px] uppercase tracking-[.08em] text-muted md:px-[var(--hero-x)]">
-          {['01', '02', '03', '04'].map((num, index) => (
-            <span key={num} data-progress-num={index} className="opacity-90">{num}</span>
-          ))}
-        </div>
-        <div data-status-tag className="absolute inset-x-0 bottom-0 z-10 text-[10px] uppercase tracking-[.1em] text-[text-muted] opacity-0 transition-opacity[200ms] md:bottom-2">
-          <span>SLAB // E1</span>
+      </div>
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 mix-blend-difference">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-[7%] pt-1.5 font-mono text-[10px] uppercase tracking-[.08em] text-white md:px-[var(--hero-x)]">
+          <ol className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start md:gap-6">
+            {railSections.map((label, index) => (
+              <li key={label} data-progress-num={index} className="whitespace-nowrap opacity-55 transition-opacity duration-200">{label}</li>
+            ))}
+          </ol>
+          <p className="ml-auto shrink-0 whitespace-nowrap tabular-nums">SCROLL: <span data-scroll-percent>00</span>%</p>
         </div>
       </div>
-      <section id="poster" ref={hero} aria-labelledby="poster-title" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-paper pb-7 md:block md:h-svh md:min-h-0 md:pb-0">
+      <section id="poster" ref={hero} aria-labelledby="poster-title" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-paper pt-10 pb-7 md:block md:h-svh md:min-h-0 md:pt-0 md:pb-0">
       <PosterGrid ready={ready} />
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 hidden md:block">
@@ -540,20 +565,22 @@ export default function App() {
           A quiet computer for developers who hate notifications.
         </p>
         <div className="pointer-events-auto relative mt-6 flex flex-wrap items-center gap-x-[14px] gap-y-4 md:absolute md:top-[77%] md:left-[var(--hero-x)] md:mt-0 md:flex-nowrap md:items-stretch md:gap-x-6">
-          <a href="#waitlist" className="inline-flex h-14 w-[260px] shrink-0 items-center justify-center bg-accent font-mono text-sm font-medium tracking-[.06em] text-ink uppercase shadow-[4px_4px_0_#111111] transition-[translate,box-shadow] hover:translate-0.5 hover:shadow-[2px_2px_0_#111111] md:h-auto md:w-[min(260px,18.5vw)]">
-            JOIN WAITLIST // DEMO
-          </a>
+          <button type="button" onClick={scrollToBoot} className="btn-offset inline-flex h-14 w-[260px] shrink-0 cursor-pointer items-center justify-center bg-accent font-mono text-sm font-medium tracking-[.06em] text-ink uppercase md:h-auto md:w-[min(260px,18.5vw)]">
+            BOOT TERMINAL // DEMO
+          </button>
           <div role="group" aria-label="Key specifications" className="w-[270px] border border-ink bg-paper font-mono text-xs leading-none tracking-[.02em] uppercase md:w-[min(270px,19.2vw)]">
-            {posterSpecs.map((row, index) => (
-              <p key={row} className={`flex h-[22px] items-center px-3 ${index < posterSpecs.length - 1 ? 'border-b border-ink' : ''}`}>{row}</p>
+            {heroSpecs.map((row, index) => (
+              <p key={row} className={`flex h-[22px] items-center px-3 ${index < heroSpecs.length - 1 ? 'border-b border-ink' : ''}`}>{row}</p>
             ))}
           </div>
         </div>
       </div>
 
-      <figure ref={figure} className="relative z-10 mx-[7%] mt-5 md:absolute md:inset-0 md:mx-0 md:mt-0">
+      <figure ref={figure} className="pointer-events-none relative z-10 mx-[7%] mt-5 md:absolute md:inset-0 md:mx-0 md:mt-0">
         <DeviceStage illustration={<DeviceIllustration />} screen={screen} ready={ready} focusTerminal={terminal.focus} api={stage} reduced={reduced} onLive={setLive} onAnchors={setAnchors} posterRef={poster} />
       </figure>
+
+      <Stamp className="bottom-[calc(3.4%+56px)] left-[var(--hero-x)]">REV.03</Stamp>
 
       <div className="relative z-10 mt-3 mr-[7%] self-end text-right font-mono text-xs leading-[1.5] tracking-[.04em] text-muted uppercase md:absolute md:right-[var(--hero-x)] md:bottom-[3.4%] md:mt-0 md:mr-0">
         <p data-grid-hole>FIG. 01 / DEVICE STUDY</p>

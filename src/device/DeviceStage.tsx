@@ -315,13 +315,13 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
 
   return (
     <>
-      <div ref={stage} className="relative md:absolute md:inset-0">
+      <div ref={stage} className="pointer-events-none relative md:absolute md:inset-0">
         <canvas
           ref={canvas}
           aria-hidden={status !== 'live'}
           role="img"
           aria-label="SLAB E1 model with an e-paper display, keyboard, and side ports"
-          className={`absolute inset-0 block size-full ${status !== 'live' ? 'invisible' : ''}`}
+          className={`pointer-events-none absolute inset-0 block size-full ${status !== 'live' ? 'invisible' : ''}`}
         />
         <div ref={posterRef} className="relative aspect-[816/600] md:absolute md:top-[18%] md:left-[46%] md:w-[min(48vw,98svh)]" data-device-status={status} data-device-backend={backend || undefined}>
           {status !== 'live' && <div className="absolute inset-0">
@@ -332,7 +332,7 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
               </picture>
             ) : illustration}
           </div>}
-          {ready && <button type="button" aria-label="Focus the SLAB terminal" className="absolute inset-x-[10%] inset-y-[6%] touch-pan-y cursor-pointer focus-visible:outline-accent" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={() => { if (!pointer.current?.moved) dragEnd() }} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onClick={event => {
+          {ready && <button type="button" aria-label="Focus the SLAB terminal" className="pointer-events-auto absolute inset-x-[10%] inset-y-[6%] touch-pan-y cursor-pointer focus-visible:outline-accent" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerLeave={() => { if (!pointer.current?.moved) dragEnd() }} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onClick={event => {
             if (event.detail === 0 || !suppressClick.current) focusTerminal()
             suppressClick.current = false
           }} />}
@@ -342,9 +342,9 @@ export default function DeviceStage({ illustration, screen, ready, focusTerminal
           </div>}
         </div>
       </div>
-      {ready && <button type="button" aria-label="Toggle developer statistics" aria-pressed={dev} onClick={() => { setDev(!dev); wake.current() }} className="absolute bottom-0 left-0 z-10 min-h-11 min-w-11 border border-ink px-2 font-mono text-sm hover:bg-ink hover:text-paper md:bottom-[3.4%] md:left-[var(--hero-x)]">DEV</button>}
+      {ready && <button type="button" aria-label="Toggle developer statistics" aria-pressed={dev} onClick={() => { setDev(!dev); wake.current() }} className="pointer-events-auto absolute bottom-0 left-0 z-10 min-h-11 min-w-11 cursor-pointer border border-ink px-2 font-mono text-sm hover:bg-ink hover:text-paper md:bottom-[3.4%] md:left-[var(--hero-x)]">DEV</button>}
       {showPose && (
-        <fieldset className="mt-3 border border-ink px-3 pb-3 font-mono text-sm">
+        <fieldset className="pointer-events-auto relative z-10 mt-3 border border-ink bg-paper px-3 pb-3 font-mono text-sm">
           <legend className="px-1 uppercase">Poster pose</legend>
           <div className="grid grid-cols-2 gap-x-4 sm:grid-cols-4">
             {controls.map(({ name, min, max, step }) => (

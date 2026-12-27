@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import type { StageControls } from './device/DeviceStage'
-import { complete, initialTerminal, mobileCode, runCommand } from './terminal'
+import { complete, fileNames, initialTerminal, mobileCode, runCommand } from './terminal'
+const filePattern = new RegExp(`(${fileNames.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g')
 
 export function useTerminal(ready: boolean, api: RefObject<StageControls | null>) {
   const [terminal, setTerminal] = useState(initialTerminal)
@@ -83,6 +84,19 @@ export function useTerminal(ready: boolean, api: RefObject<StageControls | null>
     else focus()
   }
 
+  function typewrite(value: string) {
+    let pressed = false
+    for (const char of value) {
+      const code = mobileCode(char)
+      if (code) {
+        api.current?.pulse(code)
+        pressed = true
+      }
+    }
+    if (pressed) soundClick()
+    execute(value)
+  }
+
   function key(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return
     if (event.key === 'Escape') {
@@ -107,7 +121,7 @@ export function useTerminal(ready: boolean, api: RefObject<StageControls | null>
   }
 
   return {
-    terminal, draft, input, announcement, focus, execute, key, soundClick,
+    terminal, draft, input, announcement, focus, execute, typewrite, key, soundClick,
     change(value: string, event: Event) {
       const native = event as InputEvent
       if (performance.now() - physicalKey.current > 90 && !native.isComposing) {
@@ -125,7 +139,7 @@ export default function TerminalDock({ model, fallback }: { model: ReturnType<ty
   const [focused, setFocused] = useState(false)
   const output = useRef<HTMLPreElement>(null)
   const expanded = textView || fallback
-  const { terminal, draft, execute, announcement, input, focus, change, key } = model
+  const { terminal, draft, execute, typewrite, announcement, input, focus, change, key } = model
   const shortcuts = ['help', 'ls', 'specs', `theme ${terminal.theme === 'paper' ? 'glow' : 'paper'}`]
 
   useEffect(() => { if (output.current) output.current.scrollTop = output.current.scrollHeight }, [terminal.lines, expanded])
@@ -134,7 +148,11 @@ export default function TerminalDock({ model, fallback }: { model: ReturnType<ty
     <section aria-label="SLAB terminal" className="relative border border-ink bg-paper">
       {expanded && (
         <pre id="terminal-transcript" ref={output} tabIndex={0} aria-label="Terminal transcript" data-lenis-prevent className="max-h-28 overflow-auto overscroll-contain border-b border-ink px-3 py-2 font-mono text-sm leading-snug whitespace-pre-wrap break-words">
-          {terminal.lines.join('\n') || 'Terminal cleared.'}
+          {terminal.lines.length ? terminal.lines.map((line, index) => (
+            <span key={index} className="block min-h-[1.4em]">{line.split(filePattern).map((part, partIndex) => fileNames.includes(part) ? (
+              <button key={partIndex} type="button" data-file-link onClick={() => typewrite(`cat ${part}`)} className="cursor-pointer underline decoration-dotted underline-offset-2 hover:decoration-solid">{part}</button>
+            ) : part)}</span>
+          )) : 'Terminal cleared.'}
         </pre>
       )}
       <form onSubmit={event => { event.preventDefault(); execute(draft) }} className={expanded ? 'flex min-h-11 items-center gap-2 border-b border-ink px-3' : ''}>
@@ -144,11 +162,11 @@ export default function TerminalDock({ model, fallback }: { model: ReturnType<ty
           className={expanded ? 'min-h-11 min-w-0 flex-1 font-mono text-base caret-accent' : 'pointer-events-none absolute bottom-0 left-0 h-11 w-28 text-base opacity-0'} />
         {expanded && <button className="min-h-11 shrink-0 px-1 font-mono text-sm uppercase underline hover:no-underline">Run ↵</button>}
       </form>
-      <div className="flex flex-wrap items-center gap-px bg-ink font-mono text-sm">
-        {!expanded && <button type="button" onClick={focus} className={`min-h-11 grow px-2 ${focused ? 'bg-ink text-paper outline-2 -outline-offset-2 outline-paper' : 'bg-paper hover:bg-ink hover:text-paper'}`}>{focused ? 'Typing ▪' : 'Type ▸'}</button>}
-        {shortcuts.map(command => <button key={command} type="button" onClick={() => execute(command)} className="min-h-11 grow bg-paper px-2 hover:bg-ink hover:text-paper">{command}</button>)}
-        <button type="button" aria-pressed={terminal.sound} onClick={() => execute(`sound ${terminal.sound ? 'off' : 'on'}`, false)} className="min-h-11 grow bg-paper px-2 hover:bg-ink hover:text-paper">Sound {terminal.sound ? 'on' : 'off'}</button>
-        {!fallback && <button type="button" aria-expanded={expanded} aria-controls={expanded ? 'terminal-transcript' : undefined} onClick={() => setTextView(!textView)} className="min-h-11 grow bg-paper px-2 hover:bg-ink hover:text-paper">Text view</button>}
+      <div className="flex flex-nowrap items-center gap-px overflow-x-auto bg-ink font-mono text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {!expanded && <button type="button" onClick={focus} className={`min-h-11 grow shrink-0 px-2 whitespace-nowrap ${focused ? 'bg-ink text-paper outline-2 -outline-offset-2 outline-paper' : 'bg-paper hover:bg-ink hover:text-paper'}`}>{focused ? 'Typing ▪' : 'Type ▸'}</button>}
+        {shortcuts.map(command => <button key={command} type="button" onClick={() => typewrite(command)} className="min-h-11 grow shrink-0 bg-paper px-2 whitespace-nowrap hover:bg-ink hover:text-paper">{command}</button>)}
+        <button type="button" aria-pressed={terminal.sound} onClick={() => execute(`sound ${terminal.sound ? 'off' : 'on'}`, false)} className="min-h-11 grow shrink-0 bg-paper px-2 whitespace-nowrap hover:bg-ink hover:text-paper">Sound {terminal.sound ? 'on' : 'off'}</button>
+        {!fallback && <button type="button" aria-expanded={expanded} aria-controls={expanded ? 'terminal-transcript' : undefined} onClick={() => setTextView(!textView)} className="min-h-11 grow shrink-0 bg-paper px-2 whitespace-nowrap hover:bg-ink hover:text-paper">Text view</button>}
       </div>
       <div className="sr-only" aria-live="polite" aria-atomic="true"><span key={announcement.index}>{announcement.text}</span></div>
     </section>

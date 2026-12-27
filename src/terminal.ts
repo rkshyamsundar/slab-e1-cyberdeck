@@ -1,13 +1,4 @@
-export const specs = [
-  ['Display', '5.7-inch e-paper'],
-  ['Processor', 'Quad-core ARM'],
-  ['Memory', '1 GB RAM'],
-  ['Storage', '16 GB'],
-  ['Battery', '3000 mAh'],
-  ['Connectivity', 'USB-C ×2, USB-A'],
-  ['Audio', '3.5 mm audio'],
-  ['Power', 'Physical power switch'],
-] as const
+import { specTitle, specs } from './specs'
 
 export const commands = ['help', 'ls', 'cat', 'specs', 'theme', 'about', 'sound', 'waitlist', 'clear']
 const files: Record<string, string> = {
@@ -15,6 +6,8 @@ const files: Record<string, string> = {
   'manifesto.txt': 'No notifications. No feeds. A cursor.',
   'notes.txt': 'A quiet computer for developers who hate notifications.',
 }
+
+export const fileNames = Object.keys(files)
 
 export const boot = ['SLAB // E1', 'POCKET LINUX · CONCEPT HARDWARE', '', 'system ready — type help']
 export type TerminalState = { lines: string[]; theme: 'paper' | 'glow'; sound: boolean }
@@ -34,7 +27,7 @@ export function runCommand(state: TerminalState, raw: string) {
       break
     case 'ls': result = Object.keys(files); break
     case 'cat': result = [Object.hasOwn(files, arg) ? files[arg] : arg ? `No such file: ${arg}. Try ls.` : 'Usage: cat <file>']; break
-    case 'specs': result = ['Concept specifications', ...specs.map(([label, value]) => `${label}: ${value}`)]; break
+    case 'specs':       result = [specTitle, ...specs.map(([label, value]) => `${label}: ${value}`)]; break
     case 'about': result = [files['readme.txt'], files['manifesto.txt']]; break
     case 'theme':
       if (arg === 'paper' || arg === 'glow') next = { ...state, theme: arg }

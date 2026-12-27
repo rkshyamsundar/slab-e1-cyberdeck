@@ -17,6 +17,23 @@ function steppedMaterial([dark, middle, light]: [number, number, number], tint?:
   return material
 }
 
+function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const sample = (t: number, a: number, b: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t
+  return (x: number) => {
+    let lo = 0
+    let hi = 1
+    let t = x
+    for (let i = 0; i < 12; i++) {
+      t = (lo + hi) / 2
+      if (sample(t, x1, x2) < x) lo = t
+      else hi = t
+    }
+    return sample(t, y1, y2)
+  }
+}
+const pressEase = cubicBezier(.2, .9, .3, 1)
+const PRESS = { down: 50, up: 55, hold: 70 }
+
 export type Anchors = Record<'screen' | 'keys' | 'ports' | 'edge', [number, number]>
 export type Framing = Record<'poster' | 'terminal', [number, number, number, number]>
 
@@ -47,7 +64,7 @@ function createScreen() {
   const vignette = float(1).sub(smoothstep(.21, .72, point.sub(.5).length()).mul(.17))
   const brightness = ink.add(halo).min(1).mul(scan).mul(vignette)
   const phosphor = color(0x122419).add(color(0x7cff9b).mul(vec3(brightness)))
-  material.colorNode = mix(mix(paper, phosphor, glow), color(0x111111), refresh)
+  material.colorNode = mix(mix(paper, phosphor, glow), color(0x141413), refresh)
   let previous: ScreenContent | undefined
   return {
     material, map,
@@ -238,11 +255,10 @@ export async function createDeviceScene(
     }
     setPose(pose)
     const rest = new Map(Array.from(keys, ([code, mesh]) => [code, mesh.position.z]))
-    const keyState = new Map(Array.from(keys.keys(), code => [code, { held: false, pulseUntil: 0, z: rest.get(code)!, velocity: 0, tint: 0 }]))
+    const keyState = new Map(Array.from(keys.keys(), code => [code, { held: false, pulseUntil: 0, value: 0, from: 0, to: 0, start: 0, duration: PRESS.down }]))
     const waveOrder = Array.from(keys, ([code, mesh]) => ({ code, order: mesh.position.x - mesh.position.y * .6 }))
       .sort((a, b) => a.order - b.order)
       .map(item => item.code)
-    let lastRender = performance.now()
     const backend = 'isWebGPUBackend' in renderer.backend ? 'WebGPU' : 'WebGL 2'
     return {
       backend,
@@ -300,18 +316,16 @@ export async function createDeviceScene(
       screen: display.write,
       setKey(code: string, down: boolean) {
         const state = keyState.get(code)
-        if (!state) return
-        state.held = down
-        if (down) state.velocity = -.0005
+        if (state) state.held = down
       },
       pulse(code: string, at: number) {
         const state = keyState.get(code)
-        if (state) state.pulseUntil = Math.max(state.pulseUntil, at + 110)
+        if (state) state.pulseUntil = Math.max(state.pulseUntil, at + PRESS.hold)
       },
       wave(at: number) {
         waveOrder.forEach((code, index) => {
           const state = keyState.get(code)
-          if (state) state.pulseUntil = Math.max(state.pulseUntil, at + index * 14 + 100)
+          if (state) state.pulseUntil = Math.max(state.pulseUntil, at + index * 12 + PRESS.hold)
         })
       },
       releaseAll() {
@@ -335,25 +349,23 @@ export async function createDeviceScene(
         renderer.setSize(width, height, false)
       },
       render(at: number) {
-        const dt = MathUtils.clamp((at - lastRender) / 16.67, .5, 2)
-        lastRender = at
         let active = false
         for (const [code, state] of keyState) {
           const down = state.held || at < state.pulseUntil
-          const target = down ? rest.get(code)! - .0022 : rest.get(code)!
-          const force = (target - state.z) * (down ? .42 : .3)
-          state.velocity = (state.velocity + force * dt) * (down ? .58 : .66)
-          state.z += state.velocity * dt
-          const tintTarget = down ? .42 : 0
-          state.tint += (tintTarget - state.tint) * (down ? .45 : .16) * dt
-          keys.get(code)!.position.z = state.z
-          tints.get(code)!.value = state.tint
-          if (down || Math.abs(state.z - target) > 1e-6 || Math.abs(state.velocity) > 1e-6 || Math.abs(state.tint - tintTarget) > .004) {
+          const target = down ? 1 : 0
+          if (target !== state.to) {
+            state.from = state.value
+            state.to = target
+            state.start = at
+            state.duration = target ? PRESS.down : PRESS.up
+          }
+          if (down) active = true
+          if (state.value !== state.to) {
+            const t = Math.min(1, Math.max(0, (at - state.start) / state.duration))
+            state.value = t >= 1 ? state.to : state.from + (state.to - state.from) * pressEase(t)
+            keys.get(code)!.position.z = rest.get(code)! - .0022 * state.value
+            tints.get(code)!.value = state.value * .42
             active = true
-          } else {
-            state.z = target
-            state.velocity = 0
-            state.tint = tintTarget
           }
         }
         renderer.render(scene, camera)
